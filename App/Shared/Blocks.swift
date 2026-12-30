@@ -164,5 +164,5 @@ struct NoticeBar: View {
 extension View {
     /// A page of the app: paper behind it, one column that doesn't get too wide.
     func page(_ paper: Color = Theme.paper) -> some View { foregroundStyle(.ink).background(paper).scrollContentBackground(.hidden) }
-    func column(_ width: CGFloat = 680) -> some View { padding(.horizontal, Theme.edge).frame(maxWidth: width, alignment: .leading).frame(maxWidth: .infinity) }
+    func column(_ width: CGFloat = 680) -> some View { padding(.horizontal, Theme.edge).frame(maxWidth: width, alignment: .leading).frame(maxWidth: .infinity, alignment: .leading) }
 }

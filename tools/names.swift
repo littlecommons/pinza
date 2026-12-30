@@ -1,8 +1,8 @@
 // The picture with the names and icons to choose from: swift tools/names.swift docs/names.png (after tools/icons.sh)
 import AppKit
-let names = [("pinza", "clothespin. short, the same in both languages, and it's what marks what you wear.", true), ("tendal", "the washing line. warm, a little regional: in mexico it's tendedero.", true),
+let names = [("pinza", "clothespin. short, easy to say in both languages, and it's what marks what you wear.", true), ("tendal", "the washing line. warm, a little regional: in mexico it's tendedero.", true),
              ("perchero", "the coat rail. the plainest: everyone knows at once what it is.", true), ("ojal", "buttonhole. tiny and pretty, but the j is hard in english.", false), ("canasto", "the laundry basket. friendly, but only about the washing.", false)]
-let w = 1500, h = 1560, rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: w, pixelsHigh: h, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+let w = 1500, h = 1420, rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: w, pixelsHigh: h, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
 NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep); NSGraphicsContext.current!.imageInterpolation = .high
 func rgb(_ v: UInt32) -> NSColor { NSColor(srgbRed: Double(v >> 16 & 255) / 255, green: Double(v >> 8 & 255) / 255, blue: Double(v & 255) / 255, alpha: 1) }
 func serif(_ s: CGFloat) -> NSFont { NSFont(descriptor: NSFont.systemFont(ofSize: s, weight: .medium).fontDescriptor.withDesign(.serif)!, size: s)! }

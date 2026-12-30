@@ -19,7 +19,7 @@ struct DiaryScreen: View {
                     .labelStyle(.iconOnly).buttonStyle(ChipButton())
                     MonthView(first: shown)
                 }
-                .column(900).gesture(DragGesture(minimumDistance: 40).onEnded { g in if abs(g.translation.width) > abs(g.translation.height) * 1.5 { move(shown, g.translation.width < 0 ? 1 : -1) } })
+                .column(1060).gesture(DragGesture(minimumDistance: 40).onEnded { g in if abs(g.translation.width) > abs(g.translation.height) * 1.5 { move(shown, g.translation.width < 0 ? 1 : -1) } })
                 Numbers()
             }
             .padding(.top, 8).padding(.bottom, 90)
@@ -90,7 +90,7 @@ private struct Numbers: View {
             if !n.families.isEmpty { Block("your colors") { ColorBand(families: n.families) } }
             if let s = n.spent { Text("the \(Say.count(n.priced, "piece")) with a price cost \(Say.money(s, library.currency)) together.").foregroundStyle(.quiet) }
         }
-        .column(900)
+        .column(1060)
     }
     private func bars(_ rows: [(Piece, Double?, String)]) -> some View {
         let top = rows.compactMap(\.1).max() ?? 1

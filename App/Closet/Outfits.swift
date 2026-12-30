@@ -21,7 +21,7 @@ struct OutfitList: View {
                 .contextMenu { Button("wear it today", systemImage: "checkmark.circle") { library.wear(o.outfit.pieces, on: navigator.today, saying: "worn today") }; Button("delete the outfit", systemImage: "trash", role: .destructive) { library.change("the outfit was deleted. its pieces are still here") { _ in .init(removed: [o.outfit]) } } }
             }
         }
-        .column(1000)
+        .column(1060)
     }
 }
 
@@ -49,7 +49,7 @@ struct OutfitEditor: View {
                         let days = c.daysWorn(outfit); if !days.isEmpty { Text("worn on \(days.suffix(5).reversed().map { Say.day($0, from: navigator.today) }.joined(separator: ", "))").foregroundStyle(.quiet) }
                     }
                 }
-                .column().padding(.vertical, 12)
+                .column(1060).padding(.vertical, 12)
             }
             .page().navigationTitle(outfit == nil ? "a new outfit" : "outfit").navigationBarTitleDisplayMode(.inline)
             .toolbar {

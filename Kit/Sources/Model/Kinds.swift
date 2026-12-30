@@ -31,7 +31,9 @@ public enum Fit: String, Codable, CaseIterable, Sendable { case slim, straight, 
 public enum Front: String, Codable, CaseIterable, Sendable { case plain, buttons, zip, double, hood, pocket
     public var name: String { switch self { case .plain: "plain"; case .buttons: "buttons"; case .zip: "zip"; case .double: "double row"; case .hood: "hood"; case .pocket: "pocket" } } }
 public enum Pattern: String, Codable, CaseIterable, Sendable { case plain, stripes, pinstripes, checks, dots, flowers, blocks, knit, animal
-    public var name: String { switch self { case .plain: "plain"; case .stripes: "stripes"; case .pinstripes: "pinstripes"; case .checks: "checks"; case .dots: "dots"; case .flowers: "flowers"; case .blocks: "two colors"; case .knit: "cable knit"; case .animal: "spots" } } }
+    public var name: String { switch self { case .plain: "plain"; case .stripes: "stripes"; case .pinstripes: "pinstripes"; case .checks: "checks"; case .dots: "dots"; case .flowers: "flowers"; case .blocks: "two colors"; case .knit: "cable knit"; case .animal: "spots" } }
+    /// How it is said within a name. Plain isn't said.
+    var word: String? { switch self { case .stripes: "striped"; case .pinstripes: "pinstriped"; case .checks: "checked"; case .dots: "dotted"; case .flowers: "flowered"; case .animal: "spotted"; case .plain, .blocks, .knit: nil } } }
 
 public enum Kind: String, Codable, CaseIterable, Sendable, Hashable, Identifiable {
     case tshirt, top, shirt, polo, knitwear, sweatshirt

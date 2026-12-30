@@ -113,14 +113,14 @@ struct AddScreen: View {
             layout {
                 Stage(piece: piece, height: tall == .compact ? 240 : 250).offset(y: lift ? -40 : 0).opacity(lift ? 0 : 1).background(.field)
                     .overlay(alignment: .bottomLeading) { if !hung.isEmpty { done } }
-                ScrollView { Designer(piece: $piece, round: hung.count).column().padding(.vertical, 18) }
+                ScrollView { Designer(piece: $piece, round: hung.count).column(1060).padding(.vertical, 18) }
             }
             .page().navigationTitle(hung.isEmpty ? "a new piece" : "\(Say.count(hung.count, "piece")) hung up").navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { if hung.isEmpty { Button("cancel", systemImage: "xmark") { dismiss() } } else { Button("done") { dismiss() } } }
                 ToolbarItem(placement: .primaryAction) { Button("photos", systemImage: "camera") { navigator.cover = .photos } }
             }
-            .safeAreaInset(edge: .bottom) { Button("hang it up", action: hang).buttonStyle(BigButton()).column().padding(.vertical, 10).background(.paper) }
+            .safeAreaInset(edge: .bottom) { Button("hang it up", action: hang).buttonStyle(BigButton()).column(1060).padding(.vertical, 10).background(.paper) }
         }
         .tint(.ink).interactiveDismissDisabled(false).sensoryFeedback(.impact(weight: .light), trigger: hung.count)
     }
@@ -167,7 +167,7 @@ struct PieceEditor: View {
                     DisclosureGroup(isExpanded: $showsCare) { CareEditor(care: $piece.care).padding(.top, 14) } label: { HStack { Text("care label").font(.serif(.title3)); Spacer(); if !showsCare { ForEach(piece.care.signs.prefix(4), id: \.self) { CareSign(sign: $0, size: 24) } } } }.tint(.quiet)
                     VStack(alignment: .leading, spacing: 8) { Text("notes").font(.serif(.title3)); TextField("anything to remember", text: Binding(get: { piece.notes ?? "" }, set: { piece.notes = $0.isEmpty ? nil : $0 }), axis: .vertical).lineLimit(2...8).padding(14).background(.block, in: .rect(cornerRadius: 16)) }
                 }
-                .column().padding(.bottom, 30)
+                .column(1060).padding(.bottom, 30)
             }
             .scrollDismissesKeyboard(.interactively).page().navigationTitle(library.closet.piece(piece.id) == nil ? "a new piece" : "change").navigationBarTitleDisplayMode(.inline)
             .toolbar {

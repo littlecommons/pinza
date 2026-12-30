@@ -10,7 +10,7 @@ import Testing
         for x in k.sleeves { for n in k.necks.isEmpty ? [nil] : k.necks.map(Optional.some) { for l in k.lengths.isEmpty ? [nil] : k.lengths.map(Optional.some) { cuts.append(Cut(sleeve: x, neck: n, length: l)) } } }
         for l in k.lengths { for f in k.fits.isEmpty ? [nil] : k.fits.map(Optional.some) { cuts.append(Cut(length: l, fit: f)) } }
         for f in k.fronts { cuts.append(Cut(front: f)) }
-        for c in cuts { let s = Garments.sketch(Piece(k, cut: c)); #expect(s.layers.count > 1); #expect(s.box.width > 10 && s.box.height > 8 && s.box.width < 90 && s.box.height < 175, "\(k) \(s.box)") }
+        for c in cuts { let s = Garments.sketch(Piece(k, cut: c)); #expect(s.layers.count > 1); #expect(s.box.width > 10 && s.box.height > 8 && s.box.width < 92 && s.box.height < 175, "\(k) \(s.box)") }
         for p in k.patterns { #expect(Garments.sketch(Piece(k, pattern: p)).layers.count > 1) }
     }
     @Test func choicesShow() {

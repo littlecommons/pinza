@@ -33,7 +33,7 @@ private struct CurrencyRow: View {
         let own = Locale.current.currency?.identifier, all = ([own, library.currency].compactMap { $0 } + Self.usual).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
         HStack {
             Text("currency"); Spacer(minLength: 12)
-            Picker("currency", selection: Binding(get: { library.currency }, set: { v in library.change { c in var s = c.setup; s.currency = v; return .init(changed: [s]) } })) { ForEach(all, id: \.self) { c in Text("\(c.lowercased()) \((Locale.current.localizedString(forCurrencyCode: c) ?? "").lowercased())").tag(c) } }.labelsHidden().tint(.quiet)
+            Menu { Picker("currency", selection: Binding(get: { library.currency }, set: { v in library.change { c in var s = c.setup; s.currency = v; return .init(changed: [s]) } })) { ForEach(all, id: \.self) { c in Text("\(c.lowercased()) \((Locale.current.localizedString(forCurrencyCode: c) ?? "").lowercased())").tag(c) } } } label: { HStack(spacing: 6) { Text(library.currency.lowercased()); Image(systemName: "chevron.up.chevron.down").font(.caption) }.foregroundStyle(.quiet).frame(minHeight: 44) }.accessibilityLabel("currency, \(library.currency.lowercased())")
         }
         .frame(minHeight: 52).overlay(alignment: .bottom) { Hair() }
     }

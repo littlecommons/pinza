@@ -19,9 +19,9 @@ struct WashScreen: View {
                         Text("to wash").font(.serif(.title2)).accessibilityAddTraits(.isHeader)
                         ForEach(loads) { l in LoadCard(load: l, left: $left) }
                     }
-                    .column(900)
+                    .column(1060)
                 }
-                Button("put something in the basket", systemImage: "basket") { navigator.cover = .basket }.buttonStyle(ChipButton()).disabled(c.present.isEmpty).column(900)
+                Button("put something in the basket", systemImage: "basket") { navigator.cover = .basket }.buttonStyle(ChipButton()).disabled(c.present.isEmpty).column(1060)
                 past(c)
             }
             .padding(.top, 8).padding(.bottom, 90)
@@ -33,7 +33,7 @@ struct WashScreen: View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 2) { Text("in the wash").font(.serif(.title2)).accessibilityAddTraits(.isHeader); Text("touch a piece when it's back in the closet.").foregroundStyle(.fieldQuiet) }.padding(.horizontal, Theme.edge)
             ClothesLine(pieces: line) { p in library.change("“\(p.title)” is back") { $0.back([p.id]) } }
-            Button(line.count == 1 ? "it's dry and back" : "all \(line.count) are back in the closet") { library.change("\(Say.count(line.count, "piece")) back in the closet") { $0.back(line.map(\.id)) } }.buttonStyle(BigButton()).column(520)
+            Button(line.count == 1 ? "it's dry and back" : "all \(line.count) are back in the closet") { library.change("\(Say.count(line.count, "piece")) back in the closet") { $0.back(line.map(\.id)) } }.buttonStyle(BigButton()).frame(maxWidth: 520).padding(.horizontal, Theme.edge).frame(maxWidth: .infinity)
         }
         .padding(.vertical, 22).background(.field)
     }
@@ -41,7 +41,7 @@ struct WashScreen: View {
     @ViewBuilder private func past(_ c: Closet) -> some View {
         let all = c.washes.sorted { $0.started > $1.started }
         if !all.isEmpty {
-            Block("washed") { LazyVStack(spacing: 0) { ForEach(all) { w in NavigationLink(value: Navigator.Place.wash(w.id)) { WashRow(wash: w) }.buttonStyle(.plain) } } }.column(900)
+            Block("washed") { LazyVStack(spacing: 0) { ForEach(all) { w in NavigationLink(value: Navigator.Place.wash(w.id)) { WashRow(wash: w) }.buttonStyle(.plain) } } }.column(1060)
         }
     }
 }

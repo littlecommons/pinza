@@ -179,7 +179,7 @@ struct PiecePicker: View {
             .page(Theme.field).searchable(text: $finder.text, placement: .navigationBarDrawer(displayMode: .always), prompt: "find a piece")
             .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("cancel", systemImage: "xmark") { dismiss() } } }
-            .safeAreaInset(edge: .bottom) { Button(picked.isEmpty ? done : "\(done) (\(picked.count))") { finish(picked); dismiss() }.buttonStyle(BigButton()).disabled(picked.isEmpty && !allowsNone).column(520).padding(.vertical, 10) }
+            .safeAreaInset(edge: .bottom) { Button(picked.isEmpty ? done : "\(done) (\(picked.count))") { finish(picked); dismiss() }.buttonStyle(BigButton()).disabled(picked.isEmpty && !allowsNone).column(1060).padding(.vertical, 10) }
         }
         .tint(.ink).onAppear { if picked.isEmpty { picked = chosen } }
     }

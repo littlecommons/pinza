@@ -78,8 +78,8 @@ public struct Piece: Item {
     /// The color of the pattern. When nobody chose one, something that shows.
     public var second: Tint { colors.count > 1 ? colors[1] : color.lightness > 55 ? .named("navy") : .named("cream") }
     public var copies: Int { max(count ?? 1, 1) }
-    /// Its own name, or what it is: "navy jumper".
-    public var title: String { if let name, !name.isEmpty { name } else { "\(color.name) \(type.name)" } }
+    /// Its own name, or what it is: "navy jumper", "white striped t-shirt".
+    public var title: String { if let name, !name.isEmpty { name } else { [color.name, pattern.word, type.name].compactMap { $0 }.joined(separator: " ") } }
     public var pictures: [UUID] { photo?.pictures ?? [] }
     /// Another kind, keeping what still makes sense.
     public mutating func become(_ k: Kind) { type = k; cut = cut.fitted(to: k); if !k.patterns.contains(pattern) { pattern = .plain } }

@@ -26,7 +26,7 @@ struct TodayScreen: View {
 
 /// Before there is anything to wear.
 private struct FirstDay: View {
-    var body: some View { EmptyCloset().padding(.vertical, 28).background(.field, in: .rect(cornerRadius: 28)).clipShape(.rect(cornerRadius: 28)).column(900) }
+    var body: some View { EmptyCloset().padding(.vertical, 28).background(.field, in: .rect(cornerRadius: 28)).clipShape(.rect(cornerRadius: 28)).column(1060) }
 }
 
 /// The last two weeks. A filled day has something written down.
@@ -51,7 +51,7 @@ private struct DayStrip: View {
             }
             .padding(.horizontal, Theme.edge - 4)
         }
-        .defaultScrollAnchor(.trailing).scrollIndicators(.hidden).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .defaultScrollAnchor(.trailing).defaultScrollAnchor(.leading, for: .alignment).scrollIndicators(.hidden).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 }
 
@@ -84,10 +84,10 @@ struct DayBoard: View {
                 }
             }
             // Always as tall, so that the shelves below stay where they are when the first piece is touched.
-            .frame(height: wide == .regular ? 460 : 280).background(.field).clipShape(.rect(cornerRadius: 28)).column(900)
+            .frame(height: wide == .regular ? 380 : 280).background(.field).clipShape(.rect(cornerRadius: 28)).column(1060)
             if hasNote || !(log?.note ?? "").isEmpty {
                 TextField("a note about the day", text: $note, axis: .vertical).lineLimit(1...5).focused($isWriting).font(.serif(.body)).padding(.vertical, 8)
-                    .overlay(alignment: .bottom) { Rectangle().fill(isWriting ? Theme.accent : Theme.line).frame(height: isWriting ? 2 : 1) }.column(900)
+                    .overlay(alignment: .bottom) { Rectangle().fill(isWriting ? Theme.accent : Theme.line).frame(height: isWriting ? 2 : 1) }.column(1060)
                     .toolbar { if isWriting { ToolbarItemGroup(placement: .keyboard) { Spacer(); Button("done") { isWriting = false } } } }
             }
             outfits(c, worn)

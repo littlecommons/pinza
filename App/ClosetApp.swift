@@ -59,7 +59,7 @@ struct RootView: View {
         .tabViewStyle(.sidebarAdaptable).tint(.walnut)
         .overlay(alignment: .bottom) { NoticeBar().padding(.bottom, 58) }
         .sheet(item: $navigator.cover) { c in
-            CoverView(cover: c).overlay(alignment: .bottom) { NoticeBar().padding(.bottom, 70) }
+            CoverView(cover: c).overlay(alignment: .bottom) { NoticeBar().padding(.bottom, 70) }.presentationSizing(.page)
         }
         .onChange(of: phase) { if phase == .active { navigator.today = .today } }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in navigator.today = .today }
