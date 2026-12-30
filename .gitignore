@@ -1,0 +1,10 @@
+notes/
+.DS_Store
+build/
+.build/
+work/
+xcuserdata/
+*.xcuserstate
+DerivedData/
+
+build.log
