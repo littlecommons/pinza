@@ -15,6 +15,9 @@ import SwiftUI
     var notice: Notice?
     struct Notice: Identifiable { let id = UUID(); var text: String; var undo: [Change] }
 
+    /// What can be undone, the last change at the end. Only while the app is open.
+    private(set) var steps: [Notice] = []
+
     @ObservationIgnored private var store: Store?
     @ObservationIgnored private let pictures = NSCache<NSString, UIImage>()
     /// Changes are applied one after the other, so that two quick touches never work from the same old state.
@@ -38,17 +41,28 @@ import SwiftUI
         if r.unreadable > 0 { trouble = "\(Say.count(r.unreadable, "thing")) couldn't be read. nothing was deleted." }
     }
 
-    @discardableResult func apply(_ changes: [Change], saying text: String? = nil) async -> Bool {
+    @discardableResult func apply(_ changes: [Change], saying text: String? = nil, isUndo: Bool = false) async -> Bool {
         guard let store, !changes.isEmpty else { return store != nil }
         do {
             let undo = try await store.apply(changes), r = try await store.closet()
-            withAnimation(.smooth(duration: 0.35)) { closet = r.closet; if let text { notice = Notice(text: text, undo: undo) } else { notice = nil } }
+            let step = Notice(text: text ?? "a change to what you wore or wrote", undo: undo)
+            withAnimation(.smooth(duration: 0.35)) { closet = r.closet; notice = text == nil ? nil : step; if !isUndo { steps = steps.suffix(29) + [step] } }
             return true
         } catch {
             log.error("saving: \(error)"); withAnimation { notice = Notice(text: "that couldn't be saved. is the phone full?", undo: []) }; return false
         }
     }
-    func undo(_ n: Notice) async { withAnimation { notice = nil }; await apply(n.undo) }
+    /// Takes back the last change. It waits for its turn like any other change, and always goes from the newest backwards, so nothing newer is overwritten.
+    func undoLast() {
+        let before = last
+        last = Task { () -> Bool in
+            _ = await before?.value
+            guard let step = steps.last else { return true }
+            withAnimation { notice = nil }
+            guard await apply(step.undo, isUndo: true) else { return false }
+            steps.removeLast(); return true
+        }
+    }
 
     /// Works out a change from the closet as it is at that moment, and saves it.
     @discardableResult func change(_ text: String? = nil, pictures new: [UUID: Data] = [:], _ edit: @escaping (Closet) -> Closet.Edit) -> Task<Bool, Never> {

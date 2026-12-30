@@ -15,6 +15,12 @@ struct SettingsScreen: View {
                     link("your data", "", .data)
                     CurrencyRow()
                 }
+                if let step = library.steps.last {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("the last change").font(.serif(.title3)).accessibilityAddTraits(.isHeader); Text(step.text).foregroundStyle(.quiet)
+                        Button("undo it", systemImage: "arrow.uturn.backward") { library.undoLast() }.buttonStyle(ChipButton())
+                    }
+                }
                 Block("look") { Picker("look", selection: $preferences.look) { ForEach(Preferences.Look.allCases, id: \.self) { Text($0.name).tag($0) } }.pickerStyle(.segmented) }
                 VStack(spacing: 0) { link("help", "", .help); link("privacy", "", .privacy) }
                 LittleCommonsSection()
@@ -115,7 +121,7 @@ struct HelpPage: View {
         ("on the line", "what's in the wash hangs on the line. touch it when it's back, or bring everything back at once."),
         ("several of the same", "seven alike pairs of socks can be one piece with the number seven. they need a wash when all of them are worn."),
         ("letting go", "say that a piece left the closet when you give it away or sell it. its days stay in the diary. deleting forgets it everywhere."),
-        ("mistakes", "after a change there's an undo at the bottom for a moment. days, washes and pieces can also be changed later."),
+        ("mistakes", "after a change there's an undo at the bottom for a moment. in settings you can undo the last changes one after the other, until the app is closed. days, washes and pieces can also be changed later."),
         ("numbers", "they count only what you wrote down. price for each wear is the price divided by the times worn."),
     ]
     var body: some View {

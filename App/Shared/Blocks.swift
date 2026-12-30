@@ -149,12 +149,12 @@ struct NoticeBar: View {
         if let n = library.notice {
             HStack(spacing: 14) {
                 Text(n.text).font(.subheadline).lineLimit(3); Spacer(minLength: 0)
-                if !n.undo.isEmpty { Button("undo") { Task { await library.undo(n) } }.font(.subheadline.weight(.bold)).frame(minWidth: 44, minHeight: 44).contentShape(.rect) }
+                if !n.undo.isEmpty { Button("undo") { library.undoLast() }.font(.subheadline.weight(.bold)).frame(minWidth: 44, minHeight: 44).contentShape(.rect) }
             }
             .buttonStyle(.plain).padding(.leading, 18).padding(.trailing, 14).padding(.vertical, 5).frame(minHeight: 54).foregroundStyle(.paper).background(.ink, in: .rect(cornerRadius: 18))
             .padding(.horizontal, 16).padding(.bottom, 8).frame(maxWidth: 520).transition(.move(edge: .bottom).combined(with: .opacity))
             .task(id: n.id) {
-                AccessibilityNotification.Announcement(n.text).post(); try? await Task.sleep(for: .seconds(hasVoice ? 20 : 6))
+                AccessibilityNotification.Announcement(n.text).post(); try? await Task.sleep(for: .seconds(hasVoice ? 20 : 8))
                 if !Task.isCancelled, library.notice?.id == n.id { withAnimation { library.notice = nil } }
             }
         }
@@ -163,6 +163,6 @@ struct NoticeBar: View {
 
 extension View {
     /// A page of the app: paper behind it, one column that doesn't get too wide.
-    func page(_ paper: Color = Theme.paper) -> some View { foregroundStyle(.ink).background(paper).scrollContentBackground(.hidden) }
+    func page(_ paper: Color = Theme.paper) -> some View { foregroundStyle(.ink).scrollContentBackground(.hidden).background { paper.ignoresSafeArea(.all) } }
     func column(_ width: CGFloat = 680) -> some View { padding(.horizontal, Theme.edge).frame(maxWidth: width, alignment: .leading).frame(maxWidth: .infinity, alignment: .leading) }
 }
