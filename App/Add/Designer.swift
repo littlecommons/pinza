@@ -154,6 +154,7 @@ struct PieceEditor: View {
     @State private var hasDate = false
     @State private var isLeaving = false
     @State private var start: Piece?
+    @State private var trouble = false
     @Environment(Library.self) private var library
     @Environment(\.dismiss) private var dismiss
 
@@ -193,15 +194,16 @@ struct PieceEditor: View {
             if let photo = piece.photo {
                 Picker("look", selection: $piece.showsPhoto.animation()) { Text("photo").tag(true); Text("drawing").tag(false) }.pickerStyle(.segmented)
                 FlowRow {
-                    if photo.cutout != nil, piece.showsPhoto { Button(photo.usesCutout ? "show the whole photo" : "only the piece") { withAnimation { piece.photo?.usesCutout.toggle() } }.buttonStyle(ChipButton()) }
+                    if photo.hasBoth, piece.showsPhoto { Button(photo.usesCutout ? "show the whole photo" : "only the piece") { withAnimation { piece.photo?.usesCutout.toggle() } }.buttonStyle(ChipButton()) }
                     PhotoButtons(label: "another photo", limit: 1, isWorking: $isWorking, take: take)
                     Button("remove the photo") { withAnimation { piece.photo = nil; piece.showsPhoto = false } }.buttonStyle(ChipButton())
                 }
             } else { FlowRow { PhotoButtons(label: "photo", limit: 1, isWorking: $isWorking, take: take) } }
+            if trouble { Text("that picture couldn't be read.").foregroundStyle(.alert) }
         }
     }
     private func take(_ all: [Data]) async {
-        guard let d = all.first, let s = await PhotoWork.look(d) else { return }
+        trouble = false; guard let d = all.first, let s = await PhotoWork.look(d) else { trouble = true; return }
         withAnimation { fresh.merge(s.pictures) { $1 }; piece.photo = s.photo; piece.showsPhoto = true }
     }
 

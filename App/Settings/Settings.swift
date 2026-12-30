@@ -142,7 +142,7 @@ struct PrivacyPage: View {
             VStack(alignment: .leading, spacing: 18) {
                 Text("your closet stays on your device.").font(.serif(.title))
                 Text("there's no account, no ads and no tracking. the app never connects to the internet. only a link that you touch opens your browser or mail.")
-                Text("photos are made smaller, and the place where they were taken is removed before they're kept. the background is cut away on the device. the camera is only used when you take a picture, and the app sees only the photos you choose.")
+                Text("photos are made smaller, and the place where they were taken is removed before they're kept. the background is cut away on the device. the camera is only used when you take a picture, and the app sees only the photos and files you choose.")
                 Text("a file leaves the app only when you share it. your device's own backup may include the app's data, as with any app.")
                 Text("deleting the app deletes your closet, so share a copy first if you want to keep it.")
                 Link("ask about your data", destination: Brand.privacyMail).buttonStyle(ChipButton())

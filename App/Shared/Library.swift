@@ -96,11 +96,11 @@ import SwiftUI
     func picture(_ id: UUID, side: CGFloat) async -> UIImage? {
         if let i = known(id, side: side) { return i }
         guard let d = await pictureData(id) else { return nil }
-        let step = Self.step(side), i = await Task.detached { Pictures.image(d, side: step).map { UIImage(cgImage: $0) } }.value
+        let step = Self.step(side), i = await Pictures.read(d, side: step).map { UIImage(cgImage: $0) }
         if let i { pictures.setObject(i, forKey: "\(id)-\(step)" as NSString) }
         return i
     }
-    private static func step(_ side: CGFloat) -> Int { for s in [160, 320, 640] where side * 3 <= CGFloat(s) { return s }; return Pictures.side }
+    static func step(_ side: CGFloat) -> Int { for s in [160, 320, 640] where side * 3 <= CGFloat(s) { return s }; return Pictures.side }
 
     /// Everything in one file, pictures included.
     func parcel() async -> Parcel {

@@ -1,6 +1,8 @@
 # state, 30 december 2026
 
-The first store version, 1.0 (1), is made for the owner's own TestFlight. It has no extensions and no special features.
+The store version is made for the owner's own TestFlight, without extensions or special features.
+- 1.0 (1): the first file. **On a page with many cut-out photos they can stay empty** until the app is started again; nothing is lost.
+- 1.0 (2): that is repaired. Pictures without a background, such as a png, can be hung up, and pictures can come from files.
 
 "tried" means used or looked at in the simulator. Nothing has been on a real phone yet.
 
@@ -9,6 +11,8 @@ The first store version, 1.0 (1), is made for the owner's own TestFlight. It has
 |---|---|
 | from the app's own drawings, kind, options, colors, live | done, tried |
 | several photos at once from the photo picker | done, tried with the real picker |
+| pictures that already have no background (png and others) | done, tried with made-up pictures: they stay see-through, empty space around them goes, also in a copy. webp not tried |
+| pictures from files, several at once | done, tried with the real file page |
 | camera | built. the page opens and closes in the simulator; **taking a picture is not tried** |
 | background removed on the device | built, tested on the mac with made-up photos, **not tried on a phone nor with real clothes** |
 | kind and color suggested from the photo | same. it knows the simple kinds and asks when it isn't sure |

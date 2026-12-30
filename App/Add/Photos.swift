@@ -20,7 +20,7 @@ enum PhotoWork {
     static func split(_ d: Data) async -> [Found] { await Task.detached(priority: .userInitiated) { Seeing.split(d).map { found($0, source: nil) } }.value }
 
     nonisolated private static func found(_ s: Seeing.Seen, source: Data?) -> Found {
-        let original = UUID(), cut = s.cutout.map { _ in UUID() }
+        let original = UUID(), cut = s.cutout.map { $0 == s.original ? original : UUID() }
         var p = Piece(s.kind ?? .other, colors: s.colors.isEmpty ? nil : s.colors); p.showsPhoto = true
         p.photo = Photo(original: original, cutout: cut, aspect: Pictures.aspect(s.original), cutoutAspect: s.cutout.flatMap(Pictures.aspect))
         var all = [original: s.original]; if let cut { all[cut] = s.cutout }
@@ -36,18 +36,30 @@ struct PhotoButtons: View {
     let take: ([Data]) async -> Void
     @State private var chosen: [PhotosPickerItem] = []
     @State private var usesCamera = false
+    @State private var picksFiles = false
     var body: some View {
         if UIImagePickerController.isSourceTypeAvailable(.camera) {
-            Button("camera", systemImage: "camera") { usesCamera = true }.buttonStyle(ChipButton())
+            Button("camera", systemImage: "camera") { usesCamera = true }.buttonStyle(ChipButton()).disabled(isWorking)
                 .fullScreenCover(isPresented: $usesCamera) { Camera { d in isWorking = true; Task { await take([d]); isWorking = false } }.ignoresSafeArea() }
         }
-        PhotosPicker(selection: $chosen, maxSelectionCount: limit, matching: .images) { Label(label, systemImage: "photo.on.rectangle") }.buttonStyle(ChipButton())
+        PhotosPicker(selection: $chosen, maxSelectionCount: limit, matching: .images, preferredItemEncoding: .current) { Label(label, systemImage: "photo.on.rectangle") }.buttonStyle(ChipButton()).disabled(isWorking)
             .onChange(of: chosen) { _, items in
                 guard !items.isEmpty else { return }
                 isWorking = true; chosen = []
                 Task { for i in items { if let d = try? await i.loadTransferable(type: Data.self) { await take([d]) } }; isWorking = false }
             }
+        Button("files", systemImage: "folder") { picksFiles = true }.buttonStyle(ChipButton()).disabled(isWorking).accessibilityHint("chooses pictures from files")
+            .fileImporter(isPresented: $picksFiles, allowedContentTypes: [.image], allowsMultipleSelection: limit > 1) { r in
+                guard case .success(let all) = r, !all.isEmpty else { return }
+                // What can't be read counts as a picture that couldn't be read, so nothing goes missing in silence.
+                isWorking = true; Task { for u in all.prefix(limit) { await take([await Self.read(u) ?? Data()]) }; isWorking = false }
+            }
         if isWorking { ProgressView().frame(width: 44, height: 44) }
+    }
+    /// A file may still have to come from iCloud, so the system is asked for it.
+    @concurrent private static func read(_ u: URL) async -> Data? {
+        let ok = u.startAccessingSecurityScopedResource(); defer { if ok { u.stopAccessingSecurityScopedResource() } }
+        var d: Data?; NSFileCoordinator().coordinate(readingItemAt: u, error: nil) { d = try? Data(contentsOf: $0) }; return d
     }
 }
 
@@ -86,7 +98,7 @@ struct PhotoAdd: View {
                     if found.isEmpty, !isWorking {
                         VStack(alignment: .leading, spacing: 10) {
                             Text("many at once").font(.serif(.largeTitle))
-                            Text("lay a piece on the bed or the floor and take a photo. you can choose up to thirty together, and photos from a shop work too. the background goes away here on your device, and each piece gets a color and a kind for you to check.").foregroundStyle(.quiet)
+                            Text("lay a piece on the bed or the floor and take a photo. you can choose up to thirty together, and photos from a shop work too. the background goes away here on your device, and each piece gets a color and a kind for you to check. pictures without a background, such as a png, stay as they are.").foregroundStyle(.quiet)
                             Text("several pieces in one photo? leave some floor between them, then take the photo apart.").foregroundStyle(.quiet)
                         }.padding(.vertical, 10)
                     }

@@ -22,7 +22,7 @@ public struct Care: Codable, Hashable, Sendable {
 public struct Photo: Codable, Hashable, Sendable {
     /// The whole picture, made smaller and without its place.
     public var original: UUID
-    /// Only the piece, when it could be cut out.
+    /// Only the piece, when it could be cut out. The same as the original when that came with a see-through background.
     public var cutout: UUID?
     public var usesCutout: Bool
     /// Width over height of each, so that a page is laid out before the pictures are read.
@@ -31,7 +31,9 @@ public struct Photo: Codable, Hashable, Sendable {
     public var shownAspect: Double { (isCut ? cutoutAspect : aspect) ?? 0.8 }
     public var shown: UUID { usesCutout ? cutout ?? original : original }
     public var isCut: Bool { usesCutout && cutout != nil }
-    public var pictures: [UUID] { [original, cutout].compactMap { $0 } }
+    public var pictures: [UUID] { cutout == original ? [original] : [original, cutout].compactMap { $0 } }
+    /// Whether there are two pictures to choose from.
+    public var hasBoth: Bool { cutout != nil && cutout != original }
 }
 
 public struct Loan: Codable, Hashable, Sendable { public var to: String; public var since: Day; public init(to: String, since: Day = .today) { self.to = to; self.since = since } }

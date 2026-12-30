@@ -55,16 +55,28 @@ case "photo":
         Garments.sketch(Piece(k, colors: [tints[(n + names.count) % tints.count]])).draw(in: c, rect: CGRect(x: -340, y: -460, width: 680, height: 920)); c.endTransparencyLayer(); c.restoreGState()
     }
     save(c, args[2])
+case "pngs":
+    // Cut out pictures as people have them, to try with the photo picker and with files.
+    func png(_ name: String, _ w: Int, _ h: Int, _ paint: (CGContext) -> Void) {
+        let c = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        c.translateBy(x: 0, y: CGFloat(h)); c.scaleBy(x: 1, y: -1); paint(c); save(c, args[2] + "/" + name + ".png")
+    }
+    func wear(_ c: CGContext, _ k: Kind, _ color: String, _ r: CGRect) { c.beginTransparencyLayer(auxiliaryInfo: nil); Garments.sketch(Piece(k, colors: [.named(color)])).draw(in: c, rect: r); c.endTransparencyLayer() }
+    png("soft", 1200, 1400) { c in c.setShadow(offset: .zero, blur: 40, color: CGColor(srgbRed: 0.75, green: 0.15, blue: 0.12, alpha: 0.9)); wear(c, .tshirt, "red", CGRect(x: 200, y: 200, width: 800, height: 1000)) }
+    png("small", 3000, 4000) { c in wear(c, .jeans, "black", CGRect(x: 2300, y: 3000, width: 420, height: 700)) }
+    png("white", 1000, 1300) { c in wear(c, .dress, "white", CGRect(x: 60, y: 60, width: 880, height: 1180)) }
+    png("two", 2000, 1200) { c in wear(c, .shirt, "light blue", CGRect(x: 60, y: 100, width: 800, height: 1000)); wear(c, .skirt, "burgundy", CGRect(x: 1100, y: 100, width: 800, height: 1000)) }
+    png("solid", 1000, 1200) { c in c.setFillColor(CGColor(srgbRed: 0.9, green: 0.88, blue: 0.84, alpha: 1)); c.fill(CGRect(x: 0, y: 0, width: 1000, height: 1200)); wear(c, .knitwear, "forest", CGRect(x: 120, y: 120, width: 760, height: 960)) }
 case "copy":
     // A closet file with photos that were really cut out, because the simulator can't do that itself.
     var pieces: [Piece] = [], pictures: [UUID: Data] = [:]
     for path in args[3...] {
         for s in Seeing.split(try! Data(contentsOf: URL(filePath: path))) {
-            let o = UUID(), cut = s.cutout.map { _ in UUID() }; pictures[o] = s.original; if let cut { pictures[cut] = s.cutout }
+            let o = UUID(), cut = s.cutout.map { $0 == s.original ? o : UUID() }; pictures[o] = s.original; if let cut { pictures[cut] = s.cutout }
             var p = Piece(s.kind ?? .other, colors: s.colors); p.photo = Photo(original: o, cutout: cut, aspect: Pictures.aspect(s.original), cutoutAspect: s.cutout.flatMap(Pictures.aspect)); p.showsPhoto = true; pieces.append(p)
             print(path.split(separator: "/").last!, s.kind?.name ?? "?", p.color.name, s.cutout != nil ? "cut out" : "whole")
         }
     }
     try! Parcel(closet: Closet(pieces: pieces), pictures: pictures).file().write(to: URL(filePath: args[2]))
-default: print("drawsheet kinds|cuts|patterns|colors out.png, drawsheet photo out.png kind kind ..., or drawsheet copy out.zip photo photo ...")
+default: print("drawsheet kinds|cuts|patterns|colors out.png, drawsheet photo out.png kind kind ..., drawsheet pngs folder, or drawsheet copy out.zip photo photo ...")
 }

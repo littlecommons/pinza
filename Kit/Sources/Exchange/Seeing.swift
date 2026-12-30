@@ -20,7 +20,8 @@ public enum Seeing {
 
     /// One photo as one piece. nil when it isn't a picture.
     public static func look(at data: Data) -> Seen? {
-        guard let image = Pictures.image(data), let original = Pictures.jpeg(image) else { return nil }
+        if let (image, clear) = alreadyCut(data) { return clear.box.flatMap { ready(Pictures.part(image, $0, side: large), things: clear.things.count) } }
+        guard let image = Pictures.image(data), let original = Pictures.kept(image) else { return nil }
         let found = things(in: image)
         let cut = found.flatMap { $0.cut($0.all) }
         return seen(original: original, image: image, cut: cut, things: found?.all.count ?? 0, words: words(for: image))
@@ -28,6 +29,7 @@ public enum Seeing {
 
     /// Several things that were photographed together, each as a piece of its own, from left to right.
     public static func split(_ data: Data) -> [Seen] {
+        if let (image, clear) = alreadyCut(data) { return clear.things.count > 1 ? clear.things.sorted { $0.box.minX < $1.box.minX }.compactMap { ready(clear.only($0, of: image), things: 1) } : look(at: data).map { [$0] } ?? [] }
         guard let image = Pictures.image(data), let found = things(in: image), found.all.count > 1 else { return look(at: data).map { [$0] } ?? [] }
         return found.all.compactMap { n -> (CGFloat, Seen)? in
             guard let cut = found.cut([n]), let box = found.box(n) else { return nil }
@@ -36,6 +38,26 @@ public enum Seeing {
             return (box.minX, seen(original: original, image: part, cut: cut, things: 1, words: words(for: part)))
         }
         .sorted { $0.0 < $1.0 }.map(\.1)
+    }
+
+    // MARK: Pictures that are cut out already
+
+    /// How closely a picture is read before the empty space goes, so that a small piece in a large picture stays sharp.
+    private static let large = 4096
+
+    /// A picture with a see-through background, such as a PNG from a shop. It must not be cut out again: that could only make it worse.
+    private static func alreadyCut(_ data: Data) -> (CGImage, SeeThrough)? {
+        guard SeeThrough.mayBe(data), let image = Pictures.image(data, side: large), let clear = SeeThrough(image), clear.isCutOut else { return nil }
+        return (image, clear)
+    }
+    /// The piece without the empty space around it. It is the original and the cutout in one.
+    private static func ready(_ image: CGImage?, things: Int) -> Seen? {
+        // The first time the edge is only found roughly, the second time closely.
+        guard let image, let box = SeeThrough(image)?.box, let piece = Pictures.part(image, box), let kept = Pictures.clear(piece) else { return nil }
+        let look = Pixels(piece, side: 72)?.colors(onlyMiddle: false) ?? [], isLight = (look.first?.lightness ?? 0) > 60
+        // The words are about a picture without holes, on a ground that the piece stands out from.
+        let whole = Pictures.part(piece, side: 800, on: CGColor(gray: isLight ? 0.35 : 1, alpha: 1), margin: 0.12)
+        return Seen(original: kept, cutout: kept, things: things, colors: look, kind: whole.flatMap { kind(words(for: $0)) } ?? dyed(Pixels(piece, side: 96)?.kind, look))
     }
 
     private static func seen(original: Data, image: CGImage, cut: CGImage?, things: Int, words: [String: Float]) -> Seen {
@@ -113,11 +135,12 @@ struct Pixels {
 
     /// The main color, and a second one when there is clearly another.
     func colors(onlyMiddle: Bool) -> [Tint] {
-        var all: [Tint] = []
+        // Thin fabric can be see-through everywhere.
+        var all: [Tint] = []; let least: UInt8 = stride(from: 3, to: rgba.count, by: 4).contains { rgba[$0] > 240 } ? 240 : 60
         for y in 0..<h { for x in 0..<w {
             if onlyMiddle, abs(Double(x) / Double(w) - 0.5) > 0.22 || abs(Double(y) / Double(h) - 0.5) > 0.22 { continue }
-            let i = (y * w + x) * 4; guard rgba[i + 3] > 240 else { continue }
-            all.append(Tint(Double(rgba[i]) / 255, Double(rgba[i + 1]) / 255, Double(rgba[i + 2]) / 255))
+            let i = (y * w + x) * 4; guard rgba[i + 3] > least else { continue }
+            let a = Double(rgba[i + 3]); all.append(Tint(min(Double(rgba[i]) / a, 1), min(Double(rgba[i + 1]) / a, 1), min(Double(rgba[i + 2]) / a, 1)))
         } }
         guard all.count > 12 else { return [] }
         // Gathers the pixels around five centers, starting from spread out lightnesses.

@@ -11,7 +11,7 @@ The person this is for writes in plain, short words and isn't a programmer. Use 
   - `Model`: pieces, outfits, days, washes, trips, setup. What is ready, due or in the wash is **always worked out from days and washes, never saved**.
   - `Drawings`: every piece of clothing as shapes, in real centimeters. `FlatLay` lays an outfit out.
   - `Storage`: SQLite, one JSON document for each item. A change is saved whole or not at all, and gives back its undo.
-  - `Exchange`: the shared file (zip: `closet.json`, `clothes.csv`, `pictures/`), photos (background, color, kind).
+  - `Exchange`: the shared file (zip: `closet.json`, `clothes.csv`, `pictures/`), photos (background, color, kind). `SeeThrough` finds pictures that already have no background.
   - `drawsheet`: pictures of the drawings, without a simulator.
 - `App/`: the screens. `Shared/Library.swift` is the only way to the data. `Shared/Rehearsals.swift` and `Shared/Demo.swift` are for tests and pictures and are only in debug builds.
 - `docs/state.md`: every wish with its true state, and ideas for later.
@@ -45,6 +45,8 @@ The person this is for writes in plain, short words and isn't a programmer. Use 
 
 - The store version is `com.may.pinza`, the test version `com.may.closet.dev`. They sit side by side with their own closets. A closet moves between them with "share a copy" and "bring a copy in".
 - Background removal and recognizing clothes don't run in the simulator. There the whole photo is kept and the app asks for the kind. The same code is tested on the Mac. The camera page opens there, but takes no picture.
+- A picture that already has no background is kept as it is and never cut out again: one picture is both the original and the cut-out (the same id), and "whole photo" isn't offered. Only the empty space around it goes. An alpha channel with nothing see-through in it counts as an ordinary photo.
+- Pictures for a page are unpacked one after the other with `Pictures.read`. Never unpack many in tasks of their own: HEIC blocks its thread, all of Swift's threads wait for each other, and the page stays empty for good.
 - Care signs are drawn by us, with words: the official symbols are a trademark.
 - "how many of these" multiplies the wears before a wash (five equal t-shirts).
 - "left the closet" keeps the history. "delete" forgets it, and says so.

@@ -63,6 +63,8 @@ struct FittedPiece: View {
 }
 
 struct PhotoView: View {
+    /// A picture is read again when a larger one is needed.
+    private struct Wanted: Equatable { let id: UUID, size: Int }
     let id: UUID
     let isCut: Bool
     @Environment(Library.self) private var library
@@ -73,7 +75,7 @@ struct PhotoView: View {
             ZStack {
                 if let i { Image(uiImage: i).resizable().aspectRatio(contentMode: isCut ? .fit : .fill).frame(width: g.size.width, height: g.size.height).clipShape(.rect(cornerRadius: isCut ? 0 : min(side * 0.05, 12))) } else if !isCut { RoundedRectangle(cornerRadius: 6).fill(.deep) }
             }
-            .task(id: id) { image = await library.picture(id, side: side) }
+            .task(id: Wanted(id: id, size: Library.step(side))) { if let new = await library.picture(id, side: side) { image = new } }
         }
     }
 }
