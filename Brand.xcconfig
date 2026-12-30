@@ -1,6 +1,6 @@
 // Everything that carries the app's name. The icon is App/Assets.xcassets/AppIcon, drawn by tools/icons.sh,
-// and the colors are in App/Shared/Theme.swift. The name is a proposal, and the bundle id is for test builds.
-// The final id can't be changed after the App Store has it.
+// and the colors are in App/Shared/Theme.swift. The bundle id is for test builds;
+// the one for the App Store is in Store.xcconfig.
 BRAND_NAME = pinza
 BRAND_BUNDLE_ID = com.may.closet.dev
 BRAND_ICON = AppIcon

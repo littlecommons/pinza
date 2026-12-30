@@ -1,7 +1,5 @@
 # pinza
 
-*A working name. The others are in [docs/names.png](docs/names.png).*
-
 a closet app for iphone and ipad. hang up your clothes from photos or drawings, touch what you wear, and see what's clean, what needs a wash and what you never put on. by [little commons](https://littlecommons.org): free, open source, without ads, accounts or tracking. everything stays on the device.
 
 ![the main screens](docs/pictures/phone.png)

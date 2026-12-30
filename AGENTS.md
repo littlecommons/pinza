@@ -1,11 +1,12 @@
 # pinza, the closet app
 
-By little commons: small, free, open source (MIT), no ads, accounts, tracking or network. "pinza" is a working name.
+By little commons: small, free, open source (MIT), no ads, accounts, tracking or network. The name is "pinza"; on the App Store it is "pinza — closet and outfits", because "pinza" alone was taken.
 The person this is for writes in plain, short words and isn't a programmer. Use they/them. Answer without jargon.
 
 ## where things are
 
 - `Brand.xcconfig`: name, ID, contact and web address. Nothing else says them. Renaming = this file + `tools/icons.sh <name>` + README.
+- `Store.xcconfig`: the ID (`com.may.pinza`), version and build number of the store version. Raise the build number for every file that is uploaded.
 - `Kit/`: a Swift package without any interface, tested on the Mac.
   - `Model`: pieces, outfits, days, washes, trips, setup. What is ready, due or in the wash is **always worked out from days and washes, never saved**.
   - `Drawings`: every piece of clothing as shapes, in real centimeters. `FlatLay` lays an outfit out.
@@ -18,6 +19,7 @@ The person this is for writes in plain, short words and isn't a programmer. Use 
 ## commands
 
 - `tools/build.sh [release]`: makes the project and builds for the simulator, 1 to 2 minutes.
+- `tools/store.sh`: makes the signed file for TestFlight in `build/store`. It uploads nothing. `tools/store.sh simulator` makes the same version for a simulator.
 - `tools/test.sh`: all tests at once, on the Mac.
 - `tools/shoot.sh <simulator> <folder> "name|arguments" ...`: pictures of any page. Arguments are listed in `Rehearsals.swift`. One at a time per folder: they share a marker file. `-demo` fills the "shots" closet, never the real one.
 - `tools/sheet.sh`: puts pictures side by side. `tools/icons.sh [name]`: draws the icons and sets one. `swift tools/names.swift docs/names.png`: the picture with the names.
@@ -41,7 +43,8 @@ The person this is for writes in plain, short words and isn't a programmer. Use 
 
 ## decisions
 
-- Background removal and recognizing clothes don't run in the simulator. There the whole photo is kept and the app asks for the kind. The same code is tested on the Mac.
+- The store version is `com.may.pinza`, the test version `com.may.closet.dev`. They sit side by side with their own closets. A closet moves between them with "share a copy" and "bring a copy in".
+- Background removal and recognizing clothes don't run in the simulator. There the whole photo is kept and the app asks for the kind. The camera page opens there since iOS 27, but takes no picture. The same code is tested on the Mac.
 - Care signs are drawn by us, with words: the official symbols are a trademark.
 - "how many of these" multiplies the wears before a wash (five equal t-shirts).
 - "left the closet" keeps the history. "delete" forgets it, and says so.

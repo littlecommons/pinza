@@ -1,13 +1,15 @@
 # state, 30 december 2026
 
+The first store version, 1.0 (1), is made for the owner's own TestFlight. It has no extensions and no special features.
+
 "tried" means used or looked at in the simulator. Nothing has been on a real phone yet.
 
 ## adding clothes
 | wish | state |
 |---|---|
 | from the app's own drawings, kind, options, colors, live | done, tried |
-| several photos at once from the photo picker | done, page tried with prepared photos, the picker itself not |
-| camera | built, not tried: the simulator has no camera |
+| several photos at once from the photo picker | done, tried with the real picker |
+| camera | built. the page opens and closes in the simulator; **taking a picture is not tried** |
 | background removed on the device | built, tested on the mac with made-up photos, **not tried on a phone nor with real clothes** |
 | kind and color suggested from the photo | same. it knows the simple kinds and asks when it isn't sure |
 | only the kind is required; look can be changed later | done, tried |
@@ -62,7 +64,10 @@
 | all texts lowercase | done, except the system's own date picker |
 
 ## name and icon
-Five names, three icons, light, dark and tinted: done. See `names.png`.
+The name stays pinza, with the clothespin: decided by the owner on 30 december 2026. The other names and icons are in `names.png`.
+
+## still to decide
+The contact address (`hello` for now, which works) and a page on the website. Nothing in the app links to that page yet.
 
 ## ideas for later
 icloud sync · widgets · apple watch · suggestions of what to wear · an evening reminder · shortcuts and siri · planning days ahead · spanish · the weather (needs a server, so probably never)

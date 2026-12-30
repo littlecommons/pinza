@@ -1,0 +1,5 @@
+// The version for TestFlight and the App Store. It is a separate app from the test version, which keeps its own id
+// in Brand.xcconfig, so the two never replace each other. Raise the build number for every file that is uploaded.
+BRAND_BUNDLE_ID = com.may.pinza
+MARKETING_VERSION = 1.0
+CURRENT_PROJECT_VERSION = 1
