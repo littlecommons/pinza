@@ -1,7 +1,7 @@
 # state, 30 december 2026
 
 The store version is made for the owner's own TestFlight, without extensions or special features.
-- 1.0 (1): the first file. **On a page with many cut-out photos they can stay empty** until the app is started again; nothing is lost.
+- 1.0 (1): the first file. **On a page with many cut-out photos they can stay empty**, sometimes after a restart too; nothing is lost.
 - 1.0 (2): that is repaired. Pictures without a background, such as a png, can be hung up, and pictures can come from files.
 
 "tried" means used or looked at in the simulator. Nothing has been on a real phone yet.
