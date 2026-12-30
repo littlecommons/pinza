@@ -67,7 +67,7 @@ The first store version, 1.0 (1), is made for the owner's own TestFlight. It has
 The name stays pinza, with the clothespin: decided by the owner on 30 december 2026. The other names and icons are in `names.png`.
 
 ## still to decide
-The contact address (`hello` for now, which works) and a page on the website. Nothing in the app links to that page yet.
+When the page on the website becomes public. Nothing in the app links to it yet. The contact addresses are decided: hello and privacy, shared by all apps, with "pinza" as the subject.
 
 ## ideas for later
 icloud sync · widgets · apple watch · suggestions of what to wear · an evening reminder · shortcuts and siri · planning days ahead · spanish · the weather (needs a server, so probably never)

@@ -44,7 +44,7 @@ The person this is for writes in plain, short words and isn't a programmer. Use 
 ## decisions
 
 - The store version is `com.may.pinza`, the test version `com.may.closet.dev`. They sit side by side with their own closets. A closet moves between them with "share a copy" and "bring a copy in".
-- Background removal and recognizing clothes don't run in the simulator. There the whole photo is kept and the app asks for the kind. The camera page opens there since iOS 27, but takes no picture. The same code is tested on the Mac.
+- Background removal and recognizing clothes don't run in the simulator. There the whole photo is kept and the app asks for the kind. The same code is tested on the Mac. The camera page opens there, but takes no picture.
 - Care signs are drawn by us, with words: the official symbols are a trademark.
 - "how many of these" multiplies the wears before a wash (five equal t-shirts).
 - "left the closet" keeps the history. "delete" forgets it, and says so.

@@ -4,6 +4,7 @@
 <dict>
 	<key>CFBundleDisplayName</key><string>$(BRAND_NAME)</string>
 	<key>BrandContact</key><string>$(BRAND_CONTACT)</string>
+	<key>BrandPrivacy</key><string>$(BRAND_PRIVACY)</string>
 	<key>BrandPage</key><string>$(BRAND_PAGE)</string>
 	<key>NSCameraUsageDescription</key><string>to take pictures of your clothes. they stay on this device.</string>
 	<key>UIApplicationSceneManifest</key><dict><key>UIApplicationSupportsMultipleScenes</key><false/></dict>

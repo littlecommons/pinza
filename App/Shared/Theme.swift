@@ -69,7 +69,10 @@ enum Titles {
 enum Brand {
     private static func info(_ key: String) -> String { Bundle.main.object(forInfoDictionaryKey: key) as? String ?? "" }
     static let name = info("CFBundleDisplayName")
-    static let contact = info("BrandContact") + "@littlecommons.org"
+    /// Every app shares these addresses, so the subject says which app it's about.
+    static let mail = letter(to: info("BrandContact"))
+    static let privacyMail = letter(to: info("BrandPrivacy"))
+    private static func letter(to who: String) -> URL { URL(string: "mailto:\(who)@littlecommons.org?subject=\(name)")! }
     static let site = URL(string: "https://littlecommons.org")!
     static let page = site.appending(path: info("BrandPage"))
     static let version = info("CFBundleShortVersionString")

@@ -4,8 +4,9 @@
 BRAND_NAME = pinza
 BRAND_BUNDLE_ID = com.may.closet.dev
 BRAND_ICON = AppIcon
-// Before the @ of the contact address (a placeholder until one is chosen), and the page on the website.
+// Before the @ of the contact addresses, which all little commons apps share, and the page on the website.
 BRAND_CONTACT = hello
+BRAND_PRIVACY = privacy
 BRAND_PAGE = pinza
 MARKETING_VERSION = 0.1
 CURRENT_PROJECT_VERSION = 1

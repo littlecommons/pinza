@@ -101,7 +101,7 @@ private struct LittleCommonsSection: View {
                 }
                 .accessibilityHint("opens the browser")
             }
-            FlowRow(spacing: 10) { Link("littlecommons.org", destination: Brand.site); Link("write to us", destination: URL(string: "mailto:\(Brand.contact)")!) }.buttonStyle(ChipButton()).padding(.top, 6)
+            FlowRow(spacing: 10) { Link("littlecommons.org", destination: Brand.site); Link("write to us", destination: Brand.mail) }.buttonStyle(ChipButton()).padding(.top, 6)
             Text("\(Brand.name) \(Brand.version)").font(.footnote).foregroundStyle(.quiet)
         }
         .foregroundStyle(.ink)
@@ -128,7 +128,7 @@ struct HelpPage: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 24) {
                 ForEach(Self.parts, id: \.0) { p in VStack(alignment: .leading, spacing: 6) { Text(p.0).font(.serif(.title3)).accessibilityAddTraits(.isHeader); Text(p.1) } }
-                Link("ask us", destination: URL(string: "mailto:\(Brand.contact)")!).buttonStyle(ChipButton())
+                Link("ask us", destination: Brand.mail).buttonStyle(ChipButton())
             }
             .column().padding(.top, 8).padding(.bottom, 80)
         }
@@ -145,6 +145,7 @@ struct PrivacyPage: View {
                 Text("photos are made smaller, and the place where they were taken is removed before they're kept. the background is cut away on the device. the camera is only used when you take a picture, and the app sees only the photos you choose.")
                 Text("a file leaves the app only when you share it. your device's own backup may include the app's data, as with any app.")
                 Text("deleting the app deletes your closet, so share a copy first if you want to keep it.")
+                Link("ask about your data", destination: Brand.privacyMail).buttonStyle(ChipButton())
             }
             .column().padding(.top, 8).padding(.bottom, 80)
         }
