@@ -25,6 +25,12 @@ public enum Pictures {
         return CGImageDestinationFinalize(to) && out.length > 0 ? out as Data : nil
     }
 
+    /// Width over height.
+    public static func aspect(_ data: Data) -> Double? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil), let p = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let w = p[kCGImagePropertyPixelWidth] as? Double, let h = p[kCGImagePropertyPixelHeight] as? Double, h > 0 else { return nil }
+        return w / h
+    }
     static func ending(_ data: Data) -> String {
         if data.starts(with: [0xFF, 0xD8]) { "jpg" } else if data.starts(with: [0x89, 0x50]) { "png" } else { "heic" }
     }

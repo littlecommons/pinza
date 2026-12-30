@@ -1,0 +1,11 @@
+// Everything that carries the app's name. The icon is App/Assets.xcassets/AppIcon, drawn by tools/icons.sh,
+// and the colors are in App/Shared/Theme.swift. The name is a proposal, and the bundle id is for test builds.
+// The final id can't be changed after the App Store has it.
+BRAND_NAME = pinza
+BRAND_BUNDLE_ID = com.may.closet.dev
+BRAND_ICON = AppIcon
+// Before the @ of the contact address (a placeholder until one is chosen), and the page on the website.
+BRAND_CONTACT = hello
+BRAND_PAGE = pinza
+MARKETING_VERSION = 0.1
+CURRENT_PROJECT_VERSION = 1

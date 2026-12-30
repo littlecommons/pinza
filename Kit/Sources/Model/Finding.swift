@@ -7,13 +7,13 @@ public struct Finder: Hashable, Sendable {
     public enum Status: String, CaseIterable, Sendable { case ready, dirty, washing, lent, favorite, resting
         public var name: String { switch self { case .ready: "ready to wear"; case .dirty: "needs a wash"; case .washing: "in the wash"; case .lent: "lent"; case .favorite: "favorites"; case .resting: "not worn for long" } } }
     public var text = ""
-    public var groups: Set<Group> = []
+    public var groups: Set<Shelf> = []
     public var kinds: Set<Kind> = []
     public var families: Set<Tint.Family> = []
     public var seasons: Set<Season> = []
     public var status: Set<Status> = []
     public var order = Order.kind
-    public init() {}
+    public init(groups: Set<Shelf> = [], kinds: Set<Kind> = []) { self.groups = groups; self.kinds = kinds }
     public var filters: Int { groups.count + kinds.count + families.count + seasons.count + status.count }
     public var isActive: Bool { filters > 0 || !words.isEmpty }
     var words: [String] { Self.plain(text).split(separator: " ").map(String.init) }

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDisplayName</key><string>$(BRAND_NAME)</string>
+	<key>BrandContact</key><string>$(BRAND_CONTACT)</string>
+	<key>BrandPage</key><string>$(BRAND_PAGE)</string>
+	<key>NSCameraUsageDescription</key><string>to take pictures of your clothes. they stay on this device.</string>
+	<key>UIApplicationSceneManifest</key><dict><key>UIApplicationSupportsMultipleScenes</key><false/></dict>
+	<key>UILaunchScreen</key><dict><key>UIColorName</key><string>IntroPaper</string></dict>
+</dict>
+</plist>

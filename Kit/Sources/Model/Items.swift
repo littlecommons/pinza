@@ -25,7 +25,10 @@ public struct Photo: Codable, Hashable, Sendable {
     /// Only the piece, when it could be cut out.
     public var cutout: UUID?
     public var usesCutout: Bool
-    public init(original: UUID, cutout: UUID? = nil, usesCutout: Bool = true) { self.original = original; self.cutout = cutout; self.usesCutout = usesCutout }
+    /// Width over height of each, so that a page is laid out before the pictures are read.
+    public var aspect: Double?, cutoutAspect: Double?
+    public init(original: UUID, cutout: UUID? = nil, usesCutout: Bool = true, aspect: Double? = nil, cutoutAspect: Double? = nil) { self.original = original; self.cutout = cutout; self.usesCutout = usesCutout; self.aspect = aspect; self.cutoutAspect = cutoutAspect }
+    public var shownAspect: Double { (isCut ? cutoutAspect : aspect) ?? 0.8 }
     public var shown: UUID { usesCutout ? cutout ?? original : original }
     public var isCut: Bool { usesCutout && cutout != nil }
     public var pictures: [UUID] { [original, cutout].compactMap { $0 } }

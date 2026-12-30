@@ -98,7 +98,7 @@ public struct Closet: Sendable {
     // MARK: For the shelves of today
 
     /// The pieces of a shelf with the likeliest first: what was worn often lately and can be worn. What can't be worn comes last.
-    public func shelf(_ group: Group, on day: Day = .today) -> [Piece] {
+    public func shelf(_ group: Shelf, on day: Day = .today) -> [Piece] {
         let here = present.filter { $0.type.group == group }
         let scored = here.map { p -> (Piece, Double) in
             var s = wears(of: p.id).reduce(0.0) { t, w in let ago = w.day.days(until: day); return ago < 0 ? t : t + exp(-Double(ago) / 30) }

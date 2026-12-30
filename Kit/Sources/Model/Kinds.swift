@@ -1,7 +1,7 @@
 import Foundation
 
 /// Where a kind hangs in the closet. The order is the order of the shelves.
-public enum Group: String, Codable, CaseIterable, Sendable, Hashable {
+public enum Shelf: String, Codable, CaseIterable, Sendable, Hashable {
     case tops, layers, bottoms, whole, shoes, accessories, underneath
     public var name: String {
         switch self { case .tops: "tops"; case .layers: "layers"; case .bottoms: "bottoms"; case .whole: "dresses"; case .shoes: "shoes"; case .accessories: "accessories"; case .underneath: "underneath" }
@@ -55,7 +55,7 @@ public enum Kind: String, Codable, CaseIterable, Sendable, Hashable, Identifiabl
         default: name + "s"
         }
     }
-    public var group: Group {
+    public var group: Shelf {
         switch self {
         case .tshirt, .top, .shirt, .polo, .knitwear, .sweatshirt: .tops
         case .cardigan, .vest, .blazer, .jacket, .raincoat, .coat: .layers

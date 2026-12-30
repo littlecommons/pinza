@@ -31,7 +31,7 @@ public enum Garments {
 
     static let wood = Tint(hex: 0xA9794B), steel = Tint(hex: 0x8E8A84)
     /// The hanger behind a piece. Trousers and skirts are held by two pegs.
-    public static func hanger(for g: Group) -> (behind: [Layer], front: [Layer]) {
+    public static func hanger(for g: Shelf) -> (behind: [Layer], front: [Layer]) {
         let hook = curve("M 0 -3 L 0 -8 C 0 -10 3.4 -10.4 3.4 -13.4 C 3.4 -17 -3 -17 -3 -13.2"), dark = Pen.ink(for: wood)
         if g == .bottoms {
             let bar = box(-15, -5.4, 30, 2.4, 1.2)
@@ -49,7 +49,7 @@ public enum Garments {
     public static func pegs(at points: [CGPoint]) -> [Layer] { points.flatMap { pegLayers(peg.moved($0.x, $0.y)) } }
 
     /// A picture of the piece, `height` pixels for each centimeter. With `hung`, on its hanger.
-    public static func image(_ sketch: Sketch, group: Group, scale: CGFloat, hung: Bool) -> CGImage? {
+    public static func image(_ sketch: Sketch, group: Shelf, scale: CGFloat, hung: Bool) -> CGImage? {
         let (behind, front) = hung && group.hangs ? hanger(for: group) : ([], [])
         let b = frame(sketch, group: group, hung: hung)
         let w = Int((b.width * scale).rounded(.up)), h = Int((b.height * scale).rounded(.up))
@@ -59,7 +59,7 @@ public enum Garments {
         return c.makeImage()
     }
     /// The space a picture of it covers, in centimeters.
-    public static func frame(_ s: Sketch, group: Group, hung: Bool) -> CGRect {
+    public static func frame(_ s: Sketch, group: Shelf, hung: Bool) -> CGRect {
         guard hung, group.hangs else { return s.box }
         return s.box.union(CGRect(x: -4.2, y: hookTop - 1, width: 8.4, height: 4))
     }
