@@ -68,10 +68,10 @@ func perchero(_ c: CGContext, _ k: Colors) {
 }
 
 let all: [String: ((CGContext, Colors) -> Void, light: Colors, dark: Colors)] = [
-    "pinza": (pinza, Colors(field: 0xD2AE78, cloth: 0xF8F0E0, stripe: 0xB4482C, wood: 0x5B3A24, dark: 0x5B3A24, extra: 0xF0D9AE, gap: 0xD2AE78),
-              Colors(field: 0x2A1E15, cloth: 0xEBDCC3, stripe: 0xB4482C, wood: 0xE0B273, dark: 0x9A7148, extra: 0x5B3A24)),
-    "tendal": (tendal, Colors(field: 0xD2AE78, cloth: 0xF8F0E0, stripe: 0x2F4B63, wood: 0xB4482C, dark: 0x5B3A24, extra: 0),
-               Colors(field: 0x2A1E15, cloth: 0xEBDCC3, stripe: 0x6E93AD, wood: 0xD2643F, dark: 0xB88B55, extra: 0)),
+    "pinza": (pinza, Colors(field: 0xD4BE9A, cloth: 0xF8F0E0, stripe: 0xB4482C, wood: 0x5B3A24, dark: 0x5B3A24, extra: 0xF0D9AE, gap: 0xD4BE9A),
+              Colors(field: 0x3A2E22, cloth: 0xEBDCC3, stripe: 0xB4482C, wood: 0xE0B273, dark: 0x9A7148, extra: 0x5B3A24)),
+    "tendal": (tendal, Colors(field: 0xD4BE9A, cloth: 0xF8F0E0, stripe: 0x2F4B63, wood: 0xB4482C, dark: 0x5B3A24, extra: 0),
+               Colors(field: 0x3A2E22, cloth: 0xEBDCC3, stripe: 0x6E93AD, wood: 0xD2643F, dark: 0xB88B55, extra: 0)),
     "perchero": (perchero, Colors(field: 0xF3E6CD, cloth: 0xB4482C, stripe: 0x6B7145, wood: 0xD9A441, dark: 0x5B3A24, extra: 0x2F4B63),
                  Colors(field: 0x211812, cloth: 0xC9583A, stripe: 0x8A9060, wood: 0xDDAE52, dark: 0xC79C68, extra: 0x5D839E)),
 ]

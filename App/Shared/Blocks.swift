@@ -95,7 +95,7 @@ struct LinkLabel: View {
             .frame(minHeight: 52).contentShape(.rect).overlay(alignment: .bottom) { Hair() }
     }
 }
-struct Hair: View { var body: some View { Rectangle().fill(.hair).frame(height: 1).accessibilityHidden(true) } }
+struct Hair: View { var color = Theme.line; var body: some View { Rectangle().fill(color).frame(height: 1).accessibilityHidden(true) } }
 
 /// Text that is written right where it's shown.
 struct LineField: View {

@@ -115,7 +115,7 @@ struct CornerMark: View {
                 LittleCommonsBird().stroke(style: StrokeStyle(lineWidth: bird * LittleCommonsBird.line, lineCap: .round, lineJoin: .round)).frame(width: bird * LittleCommonsBird.aspect, height: bird).environment(\.layoutDirection, .leftToRight)
                 Text("by little commons").font(.footnote).fixedSize()
             }
-            .foregroundStyle(.quiet).frame(minHeight: 44).contentShape(.rect)
+            .foregroundStyle(.fieldQuiet).frame(minHeight: 44).contentShape(.rect)
         }
         .buttonStyle(.plain)
         // It always shows, so at the largest text sizes it must not push the title away.

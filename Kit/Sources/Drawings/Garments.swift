@@ -35,16 +35,16 @@ public enum Garments {
         let hook = curve("M 0 -3 L 0 -8 C 0 -10 3.4 -10.4 3.4 -13.4 C 3.4 -17 -3 -17 -3 -13.2"), dark = Pen.ink(for: wood)
         if g == .bottoms {
             let bar = box(-15, -5.4, 30, 2.4, 1.2)
-            return ([Layer(path: hook, tint: steel, line: 1.1), Layer(path: bar, tint: wood), Layer(path: bar, tint: dark, line: 0.6)], [peg.moved(-11, -5.4), peg.moved(11, -5.4)].flatMap(pegLayers))
+            return ([Layer(path: hook, tint: dark, line: Pen.width), Layer(path: bar, tint: wood), Layer(path: bar, tint: dark, line: Pen.width)], [peg.moved(-11, -5.4), peg.moved(11, -5.4)].flatMap(pegLayers))
         }
         let arms = curve("M 0 -4 C 6 -3.6 14 0.4 20 5 C 21.4 6.4 20.4 8 18.6 7.4 C 12 4.4 5 1.6 0 1.4 C -5 1.6 -12 4.4 -18.6 7.4 C -20.4 8 -21.4 6.4 -20 5 C -14 0.4 -6 -3.6 0 -4 Z")
-        return ([Layer(path: hook, tint: steel, line: 1.1), Layer(path: arms, tint: wood), Layer(path: arms, tint: dark, line: 0.6)], [])
+        return ([Layer(path: hook, tint: dark, line: Pen.width), Layer(path: arms, tint: wood), Layer(path: arms, tint: dark, line: Pen.width)], [])
     }
     /// A clothespin seen from the front, its top at 0.
     static var peg: CGPath { box(-1.5, 0, 3, 10, 0.9) }
     static func pegLayers(_ p: CGPath) -> [Layer] {
         let b = p.boundingBox, dark = Pen.ink(for: wood)
-        return [Layer(path: p, tint: Tint(hex: 0xD9B382)), Layer(path: curve("M \(b.midX) \(b.minY + 0.6) L \(b.midX) \(b.maxY - 0.6)"), tint: dark, alpha: 0.7, line: 0.45), Layer(path: p, tint: dark, line: 0.55), Layer(path: box(b.minX - 0.4, b.minY + b.height * 0.36, b.width + 0.8, 1.5, 0.6), tint: steel)]
+        return [Layer(path: p, tint: Tint(hex: 0xD9B382)), Layer(path: curve("M \(b.midX) \(b.minY + 0.6) L \(b.midX) \(b.maxY - 0.6)"), tint: dark, line: Pen.width * 0.8), Layer(path: p, tint: dark, line: Pen.width * 0.8), Layer(path: box(b.minX - 0.4, b.minY + b.height * 0.36, b.width + 0.8, 1.5, 0.6), tint: steel)]
     }
     public static func pegs(at points: [CGPoint]) -> [Layer] { points.flatMap { pegLayers(peg.moved($0.x, $0.y)) } }
 

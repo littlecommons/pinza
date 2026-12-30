@@ -19,7 +19,7 @@ func canvas(_ w: Int, _ h: Int, _ paper: Tint) -> CGContext {
 }
 func fill(_ c: CGContext, _ r: CGRect, _ t: Tint) { c.setFillColor(CGColor(srgbRed: t.red, green: t.green, blue: t.blue, alpha: 1)); c.fill(r) }
 
-let paper = Tint(hex: args.contains("dark") ? 0x3A2E22 : 0xCDB48F)
+let paper = Tint(hex: args.contains("dark") ? 0x3A2E22 : 0xD4BE9A)
 /// Every piece in a grid, on its hanger, all at the same scale within a row.
 func sheet(_ pieces: [Piece], _ out: String, columns: Int, cell: CGSize) {
     let rows = (pieces.count + columns - 1) / columns, c = canvas(Int(cell.width) * columns, Int(cell.height) * rows, paper)

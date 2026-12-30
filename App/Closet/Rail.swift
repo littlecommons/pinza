@@ -5,12 +5,11 @@ import SwiftUI
 struct Rod: View {
     static let height: CGFloat = 7
     var body: some View {
-        Capsule().fill(.wood).overlay(alignment: .top) { Capsule().fill(.white.opacity(0.22)).frame(height: 1.5).padding(.horizontal, 6).padding(.top, 1.2) }
-            .frame(height: Self.height).shadow(color: .black.opacity(0.18), radius: 2, y: 2).accessibilityHidden(true)
+        Capsule().fill(.wood).frame(height: Self.height).accessibilityHidden(true)
     }
 }
 struct Plank: View {
-    var body: some View { VStack(spacing: 0) { Rectangle().fill(.wood).frame(height: 7); Rectangle().fill(Theme.woodDark).frame(height: 3) }.clipShape(.rect(cornerRadius: 1.5)).shadow(color: .black.opacity(0.16), radius: 3, y: 3).accessibilityHidden(true) }
+    var body: some View { VStack(spacing: 0) { Rectangle().fill(.wood).frame(height: 7); Rectangle().fill(Theme.woodDark).frame(height: 3) }.clipShape(.rect(cornerRadius: 1.5)).accessibilityHidden(true) }
 }
 
 /// How pieces are placed beside each other: hanging ones overlap a little, like in a real closet.
@@ -115,11 +114,11 @@ struct Clothespin: View {
         let w = height * 0.34
         ZStack(alignment: .top) {
             RoundedRectangle(cornerRadius: w * 0.3).fill(Color(red: 0.89, green: 0.73, blue: 0.5))
-            RoundedRectangle(cornerRadius: w * 0.3).stroke(Theme.woodDark, lineWidth: 1)
-            Rectangle().fill(Theme.woodDark).frame(width: 0.9, height: height * 0.86).padding(.top, height * 0.07)
+            RoundedRectangle(cornerRadius: w * 0.3).stroke(Theme.woodDark, lineWidth: 1.1)
+            Rectangle().fill(Theme.woodDark).frame(width: 1.1, height: height * 0.86).padding(.top, height * 0.07)
             Capsule().fill(Color(white: 0.55)).frame(width: w * 1.3, height: height * 0.14).padding(.top, height * 0.34)
         }
-        .frame(width: w, height: height).shadow(color: .black.opacity(0.25), radius: 1.5, y: 1).accessibilityHidden(true)
+        .frame(width: w, height: height).accessibilityHidden(true)
     }
 }
 

@@ -108,6 +108,7 @@ func box(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat, _ r: CGFloat = 
 
 /// Collects the layers of one piece in its own colors.
 struct Pen {
+    /// Every outline and seam has this one width. Only things that are a line themselves, like a strap, are thicker.
     static let width: CGFloat = 0.8
     var layers: [Layer] = []
     /// Small things are shown larger, so their lines are thinner.
@@ -130,7 +131,7 @@ struct Pen {
     }
 
     mutating func fill(_ p: CGPath, _ t: Tint? = nil, alpha: Double = 1, clip: CGPath? = nil) { layers.append(Layer(path: p, tint: t ?? main, alpha: alpha, clip: clip)) }
-    mutating func line(_ p: CGPath, _ t: Tint? = nil, width: CGFloat = Pen.width, alpha: Double = 1, clip: CGPath? = nil) { layers.append(Layer(path: p, tint: t ?? ink, alpha: alpha, line: width == Pen.width ? width * fine : width, clip: clip)) }
+    mutating func line(_ p: CGPath, _ t: Tint? = nil, width: CGFloat = Pen.width, alpha: Double = 1, clip: CGPath? = nil) { layers.append(Layer(path: p, tint: t ?? ink, alpha: alpha, line: width <= 1 ? Pen.width * fine : width, clip: clip)) }
     mutating func line(_ s: String, _ t: Tint? = nil, width: CGFloat = Pen.width, alpha: Double = 1, clip: CGPath? = nil) { line(curve(s), t, width: width, alpha: alpha, clip: clip) }
     /// A piece of fabric: its color, its pattern, a soft fold on one side and its edge.
     mutating func cloth(_ p: CGPath, _ t: Tint? = nil, folds: Bool = true, patterned: Bool = true, turn: CGFloat = 0) {

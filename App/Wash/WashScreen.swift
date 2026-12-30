@@ -21,12 +21,12 @@ struct WashScreen: View {
                     }
                     .column(1060)
                 }
-                Button("put something in the basket", systemImage: "basket") { navigator.cover = .basket }.buttonStyle(ChipButton()).disabled(c.present.isEmpty).column(1060)
+                Button("put something in the basket", systemImage: "basket") { navigator.cover = .basket }.buttonStyle(ChipButton(rest: Theme.deep)).disabled(c.present.isEmpty).column(1060)
                 past(c)
             }
             .padding(.top, 8).padding(.bottom, 90)
         }
-        .page().navigationTitle("wash")
+        .page(.field).navigationTitle("wash")
     }
 
     private func hanging(_ line: [Piece], _ c: Closet) -> some View {
@@ -35,7 +35,7 @@ struct WashScreen: View {
             ClothesLine(pieces: line) { p in library.change("“\(p.title)” is back") { $0.back([p.id]) } }
             Button(line.count == 1 ? "it's dry and back" : "all \(line.count) are back in the closet") { library.change("\(Say.count(line.count, "piece")) back in the closet") { $0.back(line.map(\.id)) } }.buttonStyle(BigButton()).frame(maxWidth: 520).padding(.horizontal, Theme.edge).frame(maxWidth: .infinity)
         }
-        .padding(.vertical, 22).background(.field)
+        .padding(.bottom, 8)
     }
 
     @ViewBuilder private func past(_ c: Closet) -> some View {
@@ -78,7 +78,7 @@ private struct LoadCard: View {
                 .labelStyle(.iconOnly).buttonStyle(ChipButton(rest: Theme.deep)).frame(minWidth: 52, minHeight: 56).disabled(row)
             }
         }
-        .padding(18).background(.field).clipShape(.rect(cornerRadius: 26))
+        .padding(.bottom, 22).overlay(alignment: .bottom) { Hair(color: Theme.fieldLine) }
     }
     private func count(_ n: Int) -> String { n == 0 ? "" : n == 1 ? "this one" : "these \(n)" }
     private var why: String? {
@@ -139,13 +139,13 @@ struct WashRow: View {
         HStack(spacing: 14) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(wash.method == .aired ? "aired" : wash.name ?? wash.method.name).font(.headline)
-                Text([Say.day(Day(wash.started)), wash.degrees.map { "\($0)°" }, Say.count(wash.entries.count, "piece")].compactMap { $0 }.joined(separator: " · ")).font(.subheadline).foregroundStyle(.quiet)
+                Text([Say.day(Day(wash.started)), wash.degrees.map { "\($0)°" }, Say.count(wash.entries.count, "piece")].compactMap { $0 }.joined(separator: " · ")).font(.subheadline).foregroundStyle(.fieldQuiet)
             }
             Spacer(minLength: 0)
             HStack(spacing: -10) { ForEach(library.closet.pieces(wash.pieces).prefix(4)) { FittedPiece(piece: $0).frame(width: 34, height: 40) } }
-            Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.quiet).accessibilityHidden(true)
+            Image(systemName: "chevron.forward").font(.footnote.weight(.semibold)).foregroundStyle(.fieldQuiet).accessibilityHidden(true)
         }
-        .frame(minHeight: 66).contentShape(.rect).overlay(alignment: .bottom) { Hair() }.accessibilityElement(children: .combine)
+        .frame(minHeight: 66).contentShape(.rect).overlay(alignment: .bottom) { Hair(color: Theme.fieldLine) }.accessibilityElement(children: .combine)
     }
 }
 

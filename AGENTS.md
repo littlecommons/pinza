@@ -29,7 +29,10 @@ The person this is for writes in plain, short words and isn't a programmer. Use 
 - Every change goes through `Library.change`, so it can be undone.
 - Only the kind of a piece is required. No question may stand between a person and hanging something up.
 - A new person sees an empty closet. Made-up clothes only in the "shots" closet.
-- Everything lowercase, serif titles, hazel and walnut. Colors only from `Theme.swift`, light and dark.
+- The little commons language: paper, ink, soft text and lines have the same values in every app. Hazel `#d4be9a` / `#3a2e22` is this app's own field, walnut `#5b3a24` / `#e0c296` its accent. Colors only from `Theme.swift`.
+- today, closet and wash are filled with the field; pages to read (diary, a piece, settings) are paper. The clothes lie and hang right on it: no cards, no shadows, no gradients, few words, all lowercase.
+- Drawings have one line width (`Pen.width`). Text on any color needs a contrast of 4.5 or more. On the field use `fieldQuiet` and `fieldLine`, not `quiet` and `hair`.
+- After changing a main screen, look at it beside so la and ladera, as in `docs/pictures/family.png`.
 - Whatever can be chosen must change the drawing. A test checks it.
 - Nothing moves away under a finger: the shelves of a day keep their order while the day is open.
 - Photos are made smaller and lose their location before they are kept.

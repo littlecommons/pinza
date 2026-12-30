@@ -18,7 +18,7 @@ struct TodayScreen: View {
             }
             .padding(.top, 4).padding(.bottom, 90)
         }
-        .page().navigationTitle(day == navigator.today ? "today" : Say.day(day, from: navigator.today))
+        .page(.field).navigationTitle(day == navigator.today ? "today" : Say.day(day, from: navigator.today))
         .toolbar { ToolbarItem(placement: .topBarTrailing) { CornerMark() }.sharedBackgroundVisibility(.hidden) }
         .onChange(of: navigator.today) { chosen = nil }
     }
@@ -26,7 +26,7 @@ struct TodayScreen: View {
 
 /// Before there is anything to wear.
 private struct FirstDay: View {
-    var body: some View { EmptyCloset().padding(.vertical, 28).background(.field, in: .rect(cornerRadius: 28)).clipShape(.rect(cornerRadius: 28)).column(1060) }
+    var body: some View { EmptyCloset().padding(.vertical, 28) }
 }
 
 /// The last two weeks. A filled day has something written down.
@@ -41,8 +41,8 @@ private struct DayStrip: View {
                     let d = today.adding(days: -n), on = d == selection, has = !(library.closet.log(d)?.worn.isEmpty ?? true)
                     Button { withAnimation(.snappy) { selection = d } } label: {
                         VStack(spacing: 5) {
-                            Text(d.date.formatted(.dateTime.weekday(.narrow)).lowercased()).font(.caption).foregroundStyle(.quiet)
-                            Text("\(d.day)").font(.serif(.headline)).foregroundStyle(on ? Theme.onAccent : Theme.ink).frame(width: 38, height: 38).background(on ? Theme.accent : has ? Theme.field : .clear, in: .circle).overlay { if !has, !on { Circle().strokeBorder(Theme.line, lineWidth: 1.5) } }
+                            Text(d.date.formatted(.dateTime.weekday(.narrow)).lowercased()).font(.caption).foregroundStyle(.fieldQuiet)
+                            Text("\(d.day)").font(.serif(.headline)).foregroundStyle(on ? Theme.onAccent : Theme.ink).frame(width: 38, height: 38).background(on ? Theme.accent : has ? Theme.lit : .clear, in: .circle).overlay { if !has, !on { Circle().strokeBorder(Theme.fieldLine, lineWidth: 1.5) } }
                         }
                         .frame(width: 44, height: 66).contentShape(.rect)
                     }
@@ -74,7 +74,7 @@ struct DayBoard: View {
             VStack(spacing: 0) {
                 if worn.isEmpty {
                     VStack(spacing: 0) {
-                        if !type.isAccessibilitySize { Color.clear.frame(height: 40).overlay { HStack(spacing: 22) { ForEach(0..<18, id: \.self) { _ in Hanger(group: .tops, scale: 1.45) } }.fixedSize() }.background(alignment: .top) { Rod().padding(.horizontal, -10).offset(y: 3.5 * 1.45 - Rod.height / 2) }.padding(.top, 34).accessibilityHidden(true) }
+                        if !type.isAccessibilitySize { Color.clear.frame(height: 40).overlay { HStack(spacing: 22) { ForEach(0..<18, id: \.self) { _ in Hanger(group: .tops, scale: 1.45) } }.fixedSize() }.background(alignment: .top) { Rod().padding(.leading, -10).padding(.trailing, -200).offset(y: 3.5 * 1.45 - Rod.height / 2) }.padding(.top, 10).accessibilityHidden(true) }
                     VStack(spacing: 8) { Text(isToday ? "what are you wearing?" : "what did you wear?").font(.serif(.title)); Text("touch a piece below, or an outfit.").foregroundStyle(.fieldQuiet) }.minimumScaleFactor(0.6)
                         .multilineTextAlignment(.center).padding(24).frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
@@ -84,10 +84,10 @@ struct DayBoard: View {
                 }
             }
             // Always as tall, so that the shelves below stay where they are when the first piece is touched.
-            .frame(height: wide == .regular ? 380 : 280).background(.field).clipShape(.rect(cornerRadius: 28)).column(1060)
+            .frame(height: wide == .regular ? 380 : 280)
             if hasNote || !(log?.note ?? "").isEmpty {
                 TextField("a note about the day", text: $note, axis: .vertical).lineLimit(1...5).focused($isWriting).font(.serif(.body)).padding(.vertical, 8)
-                    .overlay(alignment: .bottom) { Rectangle().fill(isWriting ? Theme.accent : Theme.line).frame(height: isWriting ? 2 : 1) }.column(1060)
+                    .overlay(alignment: .bottom) { Rectangle().fill(isWriting ? Theme.accent : Theme.fieldLine).frame(height: isWriting ? 2 : 1) }.column(1060)
                     .toolbar { if isWriting { ToolbarItemGroup(placement: .keyboard) { Spacer(); Button("done") { isWriting = false } } } }
             }
             outfits(c, worn)
@@ -122,9 +122,9 @@ struct DayBoard: View {
                 if note.isEmpty, !hasNote { Button("note", systemImage: "pencil") { withAnimation(.snappy) { hasNote = true }; Task { try? await Task.sleep(for: .milliseconds(60)); isWriting = true } }.buttonStyle(ChipButton(rest: Theme.deep)) }
                 Button("clear", systemImage: "xmark") { library.change("the day is empty again") { $0.unwear(ids, on: day) } }.buttonStyle(ChipButton(rest: Theme.deep))
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, Theme.edge)
         }
-        .scrollIndicators(.hidden).padding(.bottom, 16)
+        .scrollIndicators(.hidden).padding(.bottom, 4)
     }
     private func basket(_ p: [Piece]) { library.change("\(Say.count(p.count, "piece")) in the basket") { $0.toBasket(p.map(\.id)) } }
 
@@ -147,9 +147,9 @@ struct DayBoard: View {
     private func card(_ p: [Piece], _ name: String, isOn: Bool, missing: [Piece]) -> some View {
         Button { let ids = p.map(\.id); if isOn { library.change { $0.unwear(ids, on: day) } } else { library.wear(ids, on: day) } } label: {
             VStack(alignment: .leading, spacing: 6) {
-                OutfitView(pieces: p).padding(9).frame(width: 108, height: 124).background(.field, in: .rect(cornerRadius: 18)).overlay(alignment: .top) { if isOn { Clothespin().offset(y: -8) } }
+                OutfitView(pieces: p).padding(.top, 12).frame(width: 108, height: 128).overlay(alignment: .top) { if isOn { Clothespin().offset(y: -4) } }
                 let words = missing.isEmpty ? name : [name, "\(missing.count) not ready"].filter { !$0.isEmpty }.joined(separator: ", ")
-                if !words.isEmpty { Text(words).font(.footnote).foregroundStyle(.quiet).lineLimit(2).multilineTextAlignment(.leading).frame(width: 108, alignment: .leading) }
+                if !words.isEmpty { Text(words).font(.footnote).foregroundStyle(.fieldQuiet).lineLimit(2).multilineTextAlignment(.leading).frame(width: 108, alignment: .leading) }
             }
             .padding(.top, 8).contentShape(.rect)
         }
@@ -170,7 +170,7 @@ struct DayBoard: View {
                 }
             }
         }
-        .padding(.vertical, 12).background(.field)
+        
     }
 }
 
@@ -178,5 +178,5 @@ struct DayBoard: View {
 struct DayPage: View {
     let day: Day
     @Environment(Library.self) private var library
-    var body: some View { ScrollView { Group { if library.closet.pieces.isEmpty { FirstDay() } else { DayBoard(day: day) } }.padding(.top, 8).padding(.bottom, 90) }.page().navigationTitle(day.date.formatted(.dateTime.weekday(.wide).day().month(.wide)).lowercased()).navigationBarTitleDisplayMode(.inline) }
+    var body: some View { ScrollView { Group { if library.closet.pieces.isEmpty { FirstDay() } else { DayBoard(day: day) } }.padding(.top, 8).padding(.bottom, 90) }.page(.field).navigationTitle(day.date.formatted(.dateTime.weekday(.wide).day().month(.wide)).lowercased()).navigationBarTitleDisplayMode(.inline) }
 }

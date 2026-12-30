@@ -53,6 +53,7 @@
 | wish | state |
 |---|---|
 | own color (hazel), lowercase, light and dark | done, tried |
+| the little commons language, beside so la and ladera | done, see `pictures/family.png` |
 | shared intro, "by little commons", "also by" with seven apps | done, tried |
 | iphone, ipad both ways, foldable closed, open and half open | done, tried |
 | large text | done, looked at on the main pages |

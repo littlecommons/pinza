@@ -12,7 +12,7 @@ struct OutfitList: View {
                 let p = c.pieces(o.outfit.pieces)
                 Button { navigator.cover = .outfit(o.outfit) } label: {
                     VStack(alignment: .leading, spacing: 8) {
-                        OutfitView(pieces: p).padding(14).frame(height: 210).frame(maxWidth: .infinity).background(.deep, in: .rect(cornerRadius: 22))
+                        OutfitView(pieces: p).padding(.vertical, 6).frame(height: 210).frame(maxWidth: .infinity)
                         VStack(alignment: .leading, spacing: 1) { if let n = o.outfit.name { Text(n).font(.serif(.headline)) }; let days = c.daysWorn(o.outfit); Text(days.last.map { "worn \(Say.count(days.count, "time")), last \(Say.ago($0, from: navigator.today))" } ?? "not worn yet").font(.footnote).foregroundStyle(.fieldQuiet) }.multilineTextAlignment(.leading)
                     }
                     .contentShape(.rect)
@@ -78,7 +78,7 @@ struct TripList: View {
                         Spacer(minLength: 0)
                         HStack(spacing: -14) { ForEach(library.closet.pieces(t.pieces.prefix(4).map(\.piece))) { FittedPiece(piece: $0).frame(width: 46, height: 54) } }
                     }
-                    .padding(16).background(.deep, in: .rect(cornerRadius: 22)).contentShape(.rect)
+                    .padding(.vertical, 14).overlay(alignment: .bottom) { Hair(color: Theme.fieldLine) }.contentShape(.rect)
                 }
                 .buttonStyle(.plain)
             }
