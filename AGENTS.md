@@ -1,0 +1,46 @@
+# pinza, the closet app
+
+By little commons: small, free, open source (MIT), no ads, accounts, tracking or network. "pinza" is a working name.
+The person this is for writes in plain, short words and isn't a programmer. Use they/them. Answer without jargon.
+
+## where things are
+
+- `Brand.xcconfig`: name, ID, contact and web address. Nothing else says them. Renaming = this file + `tools/icons.sh <name>` + README.
+- `Kit/`: a Swift package without any interface, tested on the Mac.
+  - `Model`: pieces, outfits, days, washes, trips, setup. What is ready, due or in the wash is **always worked out from days and washes, never saved**.
+  - `Drawings`: every piece of clothing as shapes, in real centimeters. `FlatLay` lays an outfit out.
+  - `Storage`: SQLite, one JSON document for each item. A change is saved whole or not at all, and gives back its undo.
+  - `Exchange`: the shared file (zip: `closet.json`, `clothes.csv`, `pictures/`), photos (background, color, kind).
+  - `drawsheet`: pictures of the drawings, without a simulator.
+- `App/`: the screens. `Shared/Library.swift` is the only way to the data. `Shared/Rehearsals.swift` and `Shared/Demo.swift` are for tests and pictures and are only in debug builds.
+- `docs/state.md`: every wish with its true state, and ideas for later.
+
+## commands
+
+- `tools/build.sh [release]`: makes the project and builds for the simulator, 1 to 2 minutes.
+- `tools/test.sh`: all tests at once, on the Mac.
+- `tools/shoot.sh <simulator> <folder> "name|arguments" ...`: pictures of any page. Arguments are listed in `Rehearsals.swift`. One at a time per folder: they share a marker file. `-demo` fills the "shots" closet, never the real one.
+- `tools/sheet.sh`: puts pictures side by side. `tools/icons.sh [name]`: draws the icons and sets one. `swift tools/names.swift docs/names.png`: the picture with the names.
+- Simulators only through `../tools/sim` (take, keep, free, done). Other sessions use them too.
+
+## rules
+
+- Never lose or silently change data. A new format needs a new version and must still read the old ones. A file from a newer version is refused, not half read.
+- Every change goes through `Library.change`, so it can be undone.
+- Only the kind of a piece is required. No question may stand between a person and hanging something up.
+- A new person sees an empty closet. Made-up clothes only in the "shots" closet.
+- Everything lowercase, serif titles, hazel and walnut. Colors only from `Theme.swift`, light and dark.
+- Whatever can be chosen must change the drawing. A test checks it.
+- Nothing moves away under a finger: the shelves of a day keep their order while the day is open.
+- Photos are made smaller and lose their location before they are kept.
+- Look at large text, dark, iPad and the foldable before calling a page done.
+- Don't push, publish or register anything without the person's word.
+
+## decisions
+
+- Background removal and recognizing clothes don't run in the simulator. There the whole photo is kept and the app asks for the kind. The same code is tested on the Mac.
+- Care signs are drawn by us, with words: the official symbols are a trademark.
+- "how many of these" multiplies the wears before a wash (five equal t-shirts).
+- "left the closet" keeps the history. "delete" forgets it, and says so.
+- Undo goes from the newest change backwards, up to 30, while the app is open.
+- The bounds in the drawing test (width under 92) include the outline.
