@@ -10,6 +10,7 @@ struct Designer: View {
     /// A color was chosen for the pattern rather than the fabric.
     @State private var paintsSecond = false
     @State private var shelf: Shelf?
+    @ScaledMetric(relativeTo: .caption) private var tile = 84.0
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
             kinds
@@ -43,7 +44,7 @@ struct Designer: View {
                         let on = k == piece.type
                         Button { withAnimation(.snappy) { become(k) } } label: {
                             VStack(spacing: 6) { FittedPiece(piece: Piece(k, colors: on ? piece.colors : nil)).frame(width: 62, height: 62); Text(k.name).font(.caption).lineLimit(1).minimumScaleFactor(0.8) }
-                                .padding(8).frame(width: 84).background(.field, in: .rect(cornerRadius: 16)).overlay { if on { RoundedRectangle(cornerRadius: 16).strokeBorder(Theme.accent, lineWidth: 2.5) } }.contentShape(.rect)
+                                .padding(8).frame(width: min(tile, 160)).background(.field, in: .rect(cornerRadius: 16)).overlay { if on { RoundedRectangle(cornerRadius: 16).strokeBorder(Theme.accent, lineWidth: 2.5) } }.contentShape(.rect)
                         }
                         .buttonStyle(.plain).accessibilityLabel(k.name).accessibilityAddTraits(on ? .isSelected : [])
                     }
@@ -217,7 +218,7 @@ struct PieceEditor: View {
             LineField(name: "size", text: $piece.size, known: library.known(\.size))
             LineField(name: "material", text: $piece.material, known: library.known(\.material))
             LineField(name: "kept in", text: $piece.place, hint: "a drawer, a box, the attic", known: library.known(\.place))
-            NumberField(name: "price", value: $piece.price, unit: library.currency)
+            NumberField(name: "price", value: $piece.price, unit: library.currency.lowercased())
             HStack { Text("bought").foregroundStyle(.quiet); Spacer()
                 if hasDate { DatePicker("bought", selection: Binding(get: { (piece.bought ?? .today).date }, set: { piece.bought = Day($0) }), in: ...Date.now, displayedComponents: .date).labelsHidden().tint(.walnut); Button("not known", systemImage: "xmark") { hasDate = false; piece.bought = nil }.labelStyle(.iconOnly).frame(width: 44, height: 44) }
                 else { Button("add a day") { hasDate = true; piece.bought = .today }.frame(minHeight: 44) } }.frame(minHeight: 50).overlay(alignment: .bottom) { Hair() }

@@ -100,14 +100,14 @@ struct ClosetScreen: View {
 private struct SectionTabs: View {
     @Binding var selection: ClosetScreen.Section
     var body: some View {
-        HStack(spacing: 22) {
+        ScrollView(.horizontal) { HStack(spacing: 22) {
             ForEach(ClosetScreen.Section.allCases, id: \.self) { s in
                 let on = s == selection
-                Button { withAnimation(.snappy) { selection = s } } label: { Text(s.rawValue).font(.serif(.title3)).foregroundStyle(on ? Theme.ink : Theme.fieldQuiet).padding(.vertical, 8).overlay(alignment: .bottom) { Capsule().fill(on ? Theme.accent : .clear).frame(height: 3) }.frame(minHeight: 44).contentShape(.rect) }
+                Button { withAnimation(.snappy) { selection = s } } label: { Text(s.rawValue).font(.serif(.title3)).fixedSize().foregroundStyle(on ? Theme.ink : Theme.fieldQuiet).padding(.vertical, 8).overlay(alignment: .bottom) { Capsule().fill(on ? Theme.accent : .clear).frame(height: 3) }.frame(minHeight: 44).contentShape(.rect) }
                     .buttonStyle(.plain).accessibilityAddTraits(on ? [.isSelected] : [])
             }
         }
-        .padding(.horizontal, Theme.edge)
+        .padding(.horizontal, Theme.edge) }.scrollIndicators(.hidden)
     }
 }
 

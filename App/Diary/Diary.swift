@@ -42,7 +42,7 @@ private struct MonthView: View {
         let next = first.month == 12 ? Day(year: first.year + 1, month: 1, day: 1) : Day(year: first.year, month: first.month + 1, day: 1), count = first.days(until: next)
         let tall: CGFloat = wide == .regular ? 118 : 74
         VStack(spacing: 4) {
-            HStack(spacing: 4) { ForEach(0..<7, id: \.self) { n in Text(Calendar.current.veryShortStandaloneWeekdaySymbols[(n + start - 1) % 7].lowercased()).font(.caption).foregroundStyle(.quiet).frame(maxWidth: .infinity) } }.accessibilityHidden(true)
+            HStack(spacing: 4) { ForEach(0..<7, id: \.self) { n in Text(Calendar.current.veryShortStandaloneWeekdaySymbols[(n + start - 1) % 7].lowercased()).font(.caption).foregroundStyle(.quiet).frame(maxWidth: .infinity) } }.dynamicTypeSize(...DynamicTypeSize.xxLarge).accessibilityHidden(true)
             ForEach(0..<((lead + count + 6) / 7), id: \.self) { w in
                 HStack(spacing: 4) {
                     ForEach(0..<7, id: \.self) { d in

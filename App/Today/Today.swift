@@ -61,6 +61,7 @@ struct DayBoard: View {
     @Environment(Library.self) private var library
     @Environment(Navigator.self) private var navigator
     @Environment(\.horizontalSizeClass) private var wide
+    @Environment(\.dynamicTypeSize) private var type
     @State private var note = ""
     @State private var hasNote = false
     /// How the shelves were when the day was opened. They keep it, so that nothing moves away under a finger.
@@ -73,8 +74,8 @@ struct DayBoard: View {
             VStack(spacing: 0) {
                 if worn.isEmpty {
                     VStack(spacing: 0) {
-                        Color.clear.frame(height: 40).overlay { HStack(spacing: 22) { ForEach(0..<18, id: \.self) { _ in Hanger(group: .tops, scale: 1.45) } }.fixedSize() }.background(alignment: .top) { Rod().padding(.horizontal, -10).offset(y: 3.5 * 1.45 - Rod.height / 2) }.padding(.top, 34).accessibilityHidden(true)
-                    VStack(spacing: 8) { Text(isToday ? "what are you wearing?" : "what did you wear?").font(.serif(.title)); Text("touch a piece below, or an outfit.").foregroundStyle(.fieldQuiet) }
+                        if !type.isAccessibilitySize { Color.clear.frame(height: 40).overlay { HStack(spacing: 22) { ForEach(0..<18, id: \.self) { _ in Hanger(group: .tops, scale: 1.45) } }.fixedSize() }.background(alignment: .top) { Rod().padding(.horizontal, -10).offset(y: 3.5 * 1.45 - Rod.height / 2) }.padding(.top, 34).accessibilityHidden(true) }
+                    VStack(spacing: 8) { Text(isToday ? "what are you wearing?" : "what did you wear?").font(.serif(.title)); Text("touch a piece below, or an outfit.").foregroundStyle(.fieldQuiet) }.minimumScaleFactor(0.6)
                         .multilineTextAlignment(.center).padding(24).frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
                 } else {

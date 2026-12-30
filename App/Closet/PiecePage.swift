@@ -183,7 +183,7 @@ struct LeaveSheet: View {
                     ChipChoice(name: "what happened", selection: $how, options: Leaving.How.allCases.map { ($0, $0.name) }, isOptional: false)
                     DatePicker("when", selection: $date, in: ...Date.now, displayedComponents: .date).foregroundStyle(.quiet).tint(.walnut)
                     if how == .given || how == .sold { LineField(name: "to", text: $to, hint: "optional") }
-                    if how == .sold { NumberField(name: "for", value: $price, unit: library.currency) }
+                    if how == .sold { NumberField(name: "for", value: $price, unit: library.currency.lowercased()) }
                 }
                 .column().padding(.vertical, 16)
             }
