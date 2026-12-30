@@ -71,7 +71,7 @@ The store version is made for the owner's own TestFlight, without extensions or 
 The name stays pinza, with the clothespin: decided by the owner on 30 december 2026. The other names and icons are in `names.png`.
 
 ## still to decide
-When the page on the website becomes public. Nothing in the app links to it yet. The contact addresses are decided: hello and privacy, shared by all apps, with "pinza" as the subject.
+Whether the app links to its page, https://littlecommons.org/pinza/, which is public since 30 december 2026. The contact addresses are decided: hello and privacy, shared by all apps, with "pinza" as the subject.
 
 ## ideas for later
 icloud sync · widgets · apple watch · suggestions of what to wear · an evening reminder · shortcuts and siri · planning days ahead · spanish · the weather (needs a server, so probably never)

@@ -14,6 +14,8 @@ tools/build.sh                  # builds for the simulator
 tools/test.sh                   # the tests, on the Mac
 ```
 
+For your own phone, put your team in `generate_project.py` and your own ID in `Brand.xcconfig`, then open `Project.xcodeproj` and run it. Removing the background of a photo doesn't work in the simulator, only on a device.
+
 The name, ID, contact and web address are in [Brand.xcconfig](Brand.xcconfig). How it is put together is in [AGENTS.md](AGENTS.md), and what is done and what isn't in [docs/state.md](docs/state.md).
 
 ## license

@@ -1,7 +1,7 @@
 # pinza, the closet app
 
 By little commons: small, free, open source (MIT), no ads, accounts, tracking or network. The name is "pinza"; on the App Store it is "pinza — closet and outfits", because "pinza" alone was taken.
-The person this is for writes in plain, short words and isn't a programmer. Use they/them. Answer without jargon.
+Write about it in plain, short words, without jargon.
 
 ## where things are
 
@@ -23,7 +23,7 @@ The person this is for writes in plain, short words and isn't a programmer. Use 
 - `tools/test.sh`: all tests at once, on the Mac.
 - `tools/shoot.sh <simulator> <folder> "name|arguments" ...`: pictures of any page. Arguments are listed in `Rehearsals.swift`. One at a time per folder: they share a marker file. `-demo` fills the "shots" closet, never the real one.
 - `tools/sheet.sh`: puts pictures side by side. `tools/icons.sh [name]`: draws the icons and sets one. `swift tools/names.swift docs/names.png`: the picture with the names.
-- Simulators only through `../tools/sim` (take, keep, free, done). Other sessions use them too.
+- On the Mac where little commons is made, simulators only through `../tools/sim` (take, keep, free, done), since several apps share them.
 
 ## rules
 
@@ -39,7 +39,7 @@ The person this is for writes in plain, short words and isn't a programmer. Use 
 - Nothing moves away under a finger: the shelves of a day keep their order while the day is open.
 - Photos are made smaller and lose their location before they are kept.
 - Look at large text, dark, iPad and the foldable before calling a page done.
-- Don't push, publish or register anything without the person's word.
+- Don't push, publish or register anything without the owner's word.
 
 ## decisions
 
