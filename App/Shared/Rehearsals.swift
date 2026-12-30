@@ -5,6 +5,7 @@ import SwiftUI
 /// and keeps its own storage, so nobody's closet is touched.
 ///   -library name   separate storage; add -fresh to empty it first
 ///   -demo           fills an empty closet with made-up clothes and five weeks of days
+///   -dressed n      wears the outfit n today
 ///   -tab name       today, closet, wash, diary, settings
 ///   -section name   clothes, outfits, trips
 ///   -open name      piece, photo-piece, shelf, day, trip, washed, resting, gone, wears, data, help, privacy; -n which one
@@ -46,6 +47,7 @@ nonisolated enum Rehearsals {
     @MainActor static func run(library: Library, navigator: Navigator, preferences: Preferences) async {
         #if DEBUG
         if has("-demo"), library.closet.pieces.isEmpty { await Demo.fill(library) }
+        if let n = value("-dressed").flatMap(Int.init), library.closet.outfits.indices.contains(n) { let o = library.closet.outfits[n].pieces; _ = await library.change { $0.wear(o, on: .today) }.value }
         let c = library.closet, n = value("-n").flatMap(Int.init) ?? 0
         func nth<T>(_ a: [T]) -> T? { a.indices.contains(n) ? a[n] : a.first }
         if let t = value("-tab").flatMap(Navigator.Tab.init(rawValue:)) { navigator.tab = t }
