@@ -63,7 +63,7 @@ extension Pen {
         if neck == .straps { return strapped(u) }
         let n = neckline(neck, u.neck)
         // The back of the inside, seen through the neck.
-        if neck != .high { fill(curve("M \(-n.width) 0 C \(-n.width * 0.6) 3 \(n.width * 0.6) 3 \(n.width) 0 L \(n.width) 1 L 0 19 L \(-n.width) 1 Z"), inside, clip: both(n.cut + " L \(n.width) -1 L 0 -1")) ; line("M \(-n.width) 0 C \(-n.width * 0.6) 3 \(n.width * 0.6) 3 \(n.width) 0") }
+        if neck != .high { fill(curve("M \(-n.width) 0 C \(-n.width * 0.6) 3 \(n.width * 0.6) 3 \(n.width) 0 L \(n.width) 20 L \(-n.width) 20 Z"), inside, clip: both(n.cut + " L \(n.width) -1 L 0 -1")) ; line("M \(-n.width) 0 C \(-n.width * 0.6) 3 \(n.width * 0.6) 3 \(n.width) 0") }
         if let a = u.arm { cloth(a, folds: false, turn: u.sleeve == .long ? -4 : 0); cloth(a.flipped, folds: false, turn: u.sleeve == .long ? 4 : 0); shade(a, amount: 0.07) }
         let body = u.body(n.cut)
         cloth(body)

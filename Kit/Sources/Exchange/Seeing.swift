@@ -134,7 +134,10 @@ struct Pixels {
             if let i = out.firstIndex(where: { $0.0.distance(to: next.0) < 24 }) { let t = Double(next.1) / Double(out[i].1 + next.1); out[i] = (out[i].0.mixed(with: next.0, t), out[i].1 + next.1) } else { out.append(next) }
         }
         out.sort { $0.1 > $1.1 }
-        return out.enumerated().filter { $0.offset == 0 || Double($0.element.1) > 0.16 * Double(all.count) }.prefix(2).map(\.element.0)
+        return out.enumerated().filter { $0.offset == 0 || Double($0.element.1) > 0.16 * Double(all.count) }.prefix(2).map(\.element.0).map { t in
+            // White fabric is never quite white in a photo.
+            t.lightness > 80 && t.chroma < 7 ? .named("white") : t
+        }
     }
 
     /// What it may be, going by its outline alone. Only a suggestion, which the person can change with one touch.
@@ -157,6 +160,8 @@ struct Pixels {
         let threes = (Int(Double(h) * 0.45)..<Int(Double(h) * 0.7)).count { runs($0).count >= 3 }
         if threes > h / 14 { return tall > 1.5 ? .coat : .knitwear }
         if tall > 1.45 { return .dress }
+        let waist = (Int(Double(h) * 0.3)..<Int(Double(h) * 0.5)).map(span).min() ?? 0
+        if waist < above * 0.8, waist < below * 0.75, tall > 1.1 { return .dress }
         if above > below * 1.18 { return .tshirt }
         if below > above * 1.25 { return .skirt }
         return nil

@@ -118,7 +118,8 @@ public enum Kind: String, Codable, CaseIterable, Sendable, Hashable, Identifiabl
     public var patterns: [Pattern] {
         switch self {
         case .knitwear, .cardigan, .beanie, .scarf, .gloves: [.plain, .stripes, .knit, .checks, .dots, .blocks]
-        case .jeans, .shoes, .heels, .boots, .sandals, .belt, .watch, .jewelry, .glasses, .hat, .backpack, .slippers, .other: [.plain, .animal]
+        case .belt, .watch, .jewelry, .glasses: [.plain]
+        case .jeans, .shoes, .heels, .boots, .sandals, .hat, .backpack, .slippers, .other: [.plain, .animal]
         case .sneakers, .cap, .bag: [.plain, .blocks, .stripes, .checks]
         default: Pattern.allCases.filter { $0 != .knit }
         }
