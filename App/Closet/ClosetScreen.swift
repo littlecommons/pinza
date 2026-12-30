@@ -56,7 +56,7 @@ struct ClosetScreen: View {
                 Rails(pieces: found, action: action)
             }
         } else {
-            LazyVStack(alignment: .leading, spacing: 34) {
+            VStack(alignment: .leading, spacing: 22) {
                 ForEach(Shelf.allCases, id: \.self) { s in
                     let here = Finder(groups: [s]).find(in: c)
                     if !here.isEmpty {

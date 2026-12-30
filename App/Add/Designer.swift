@@ -4,6 +4,9 @@ import SwiftUI
 /// Everything that changes how a drawing looks. Only what makes sense for the kind is offered.
 struct Designer: View {
     @Binding var piece: Piece
+    /// Goes up with every piece that was hung up. A new piece takes what's usual for its kind, except for what was chosen since.
+    var round: Int?
+    @State private var chose = (color: false, look: false)
     /// A color was chosen for the pattern rather than the fabric.
     @State private var paintsSecond = false
     @State private var shelf: Shelf?
@@ -20,6 +23,12 @@ struct Designer: View {
             if k.fronts.count > 1 { ChipChoice(name: "front", selection: $piece.cut.front, options: k.fronts.map { ($0, $0.name) }, isOptional: false) }
         }
     }
+    private func become(_ k: Kind) {
+        let hadUsual = piece.colors == [piece.type.usualColor]
+        piece.become(k)
+        if hadUsual || round != nil && !chose.color { piece.colors = [k.usualColor] }
+        if round != nil, !chose.look { piece.cut = k.usualCut; piece.pattern = .plain }
+    }
     private func order(_ l: Length) -> Int { Length.allCases.firstIndex(of: l)! }
 
     private var kinds: some View {
@@ -32,7 +41,7 @@ struct Designer: View {
                 HStack(spacing: 8) {
                     ForEach(Kind.allCases.filter { $0.group == shelf ?? piece.type.group }) { k in
                         let on = k == piece.type
-                        Button { withAnimation(.snappy) { let fresh = piece.colors == [piece.type.usualColor]; piece.become(k); if fresh { piece.colors = [k.usualColor] } } } label: {
+                        Button { withAnimation(.snappy) { become(k) } } label: {
                             VStack(spacing: 6) { FittedPiece(piece: Piece(k, colors: on ? piece.colors : nil)).frame(width: 62, height: 62); Text(k.name).font(.caption).lineLimit(1).minimumScaleFactor(0.8) }
                                 .padding(8).frame(width: 84).background(.field, in: .rect(cornerRadius: 16)).overlay { if on { RoundedRectangle(cornerRadius: 16).strokeBorder(Theme.accent, lineWidth: 2.5) } }.contentShape(.rect)
                         }
@@ -44,6 +53,9 @@ struct Designer: View {
             .scrollIndicators(.hidden).padding(.horizontal, -Theme.edge)
         }
         .onChange(of: piece.type) { shelf = nil }
+        .onChange(of: piece.cut) { old, new in if new != piece.type.usualCut { chose.look = true } }
+        .onChange(of: piece.pattern) { if piece.pattern != .plain { chose.look = true } }
+        .onChange(of: round) { chose = (false, false) }
     }
 
     private var colors: some View {
@@ -60,7 +72,7 @@ struct Designer: View {
             }
         }
     }
-    private func paint(_ t: Tint, _ second: Bool) { withAnimation(.snappy) { if second { piece.colors = [piece.color, t] } else if piece.colors.count > 1 { piece.colors[0] = t } else { piece.colors = [t] } } }
+    private func paint(_ t: Tint, _ second: Bool) { chose.color = true; withAnimation(.snappy) { if second { piece.colors = [piece.color, t] } else if piece.colors.count > 1 { piece.colors[0] = t } else { piece.colors = [t] } } }
 }
 
 /// The piece as it will hang, large and live.
@@ -100,7 +112,7 @@ struct AddScreen: View {
             layout {
                 Stage(piece: piece, height: tall == .compact ? 240 : 250).offset(y: lift ? -40 : 0).opacity(lift ? 0 : 1).background(.field)
                     .overlay(alignment: .bottomLeading) { if !hung.isEmpty { done } }
-                ScrollView { Designer(piece: $piece).column().padding(.vertical, 18) }
+                ScrollView { Designer(piece: $piece, round: hung.count).column().padding(.vertical, 18) }
             }
             .page().navigationTitle(hung.isEmpty ? "a new piece" : "\(Say.count(hung.count, "piece")) hung up").navigationBarTitleDisplayMode(.inline)
             .toolbar {

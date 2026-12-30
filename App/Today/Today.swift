@@ -62,6 +62,9 @@ struct DayBoard: View {
     @Environment(Navigator.self) private var navigator
     @Environment(\.horizontalSizeClass) private var wide
     @State private var note = ""
+    @State private var hasNote = false
+    /// How the shelves were when the day was opened. They keep it, so that nothing moves away under a finger.
+    @State private var order: [Shelf: [UUID]] = [:]
     @FocusState private var isWriting: Bool
 
     var body: some View {
@@ -69,16 +72,19 @@ struct DayBoard: View {
         VStack(alignment: .leading, spacing: 26) {
             VStack(spacing: 0) {
                 if worn.isEmpty {
+                    VStack(spacing: 0) {
+                        Color.clear.frame(height: 40).overlay { HStack(spacing: 22) { ForEach(0..<18, id: \.self) { _ in Hanger(group: .tops, scale: 1.45) } }.fixedSize() }.background(alignment: .top) { Rod().padding(.horizontal, -10).offset(y: 3.5 * 1.45 - Rod.height / 2) }.padding(.top, 34).accessibilityHidden(true)
                     VStack(spacing: 8) { Text(isToday ? "what are you wearing?" : "what did you wear?").font(.serif(.title)); Text("touch a piece below, or an outfit.").foregroundStyle(.fieldQuiet) }
-                        .multilineTextAlignment(.center).padding(24).frame(maxWidth: .infinity, minHeight: 150)
+                        .multilineTextAlignment(.center).padding(24).frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
                 } else {
-                    OutfitView(pieces: worn, limit: 3.2) { navigator.open(.piece($0.id)) }.frame(height: wide == .regular ? 440 : 320).padding(20).id(day)
+                    OutfitView(pieces: worn, limit: 3.2) { navigator.open(.piece($0.id)) }.padding(.horizontal, 20).padding(.top, 18).padding(.bottom, 12).id(day)
                     actions(worn, isToday)
                 }
             }
-            .background(.field, in: .rect(cornerRadius: 28)).column(900)
-            // Written down where the day is.
-            if !worn.isEmpty || !(log?.note ?? "").isEmpty {
+            // Always as tall, so that the shelves below stay where they are when the first piece is touched.
+            .frame(height: wide == .regular ? 460 : 280).background(.field).clipShape(.rect(cornerRadius: 28)).column(900)
+            if hasNote || !(log?.note ?? "").isEmpty {
                 TextField("a note about the day", text: $note, axis: .vertical).lineLimit(1...5).focused($isWriting).font(.serif(.body)).padding(.vertical, 8)
                     .overlay(alignment: .bottom) { Rectangle().fill(isWriting ? Theme.accent : Theme.line).frame(height: isWriting ? 2 : 1) }.column(900)
                     .toolbar { if isWriting { ToolbarItemGroup(placement: .keyboard) { Spacer(); Button("done") { isWriting = false } } } }
@@ -86,11 +92,13 @@ struct DayBoard: View {
             outfits(c, worn)
             shelves(c, worn)
         }
-        .onAppear { note = log?.note ?? "" }
-        .onChange(of: day) { old, _ in keep(old); note = c.log(day)?.note ?? "" }
+        .onAppear { note = log?.note ?? ""; arrange() }
+        .onChange(of: c.present.map(\.id)) { arrange() }
+        .onChange(of: day) { old, _ in keep(old); note = c.log(day)?.note ?? ""; hasNote = false; arrange() }
         .onChange(of: isWriting) { if !isWriting { keep(day) } }
         .onDisappear { keep(day) }
     }
+    private func arrange() { order = Dictionary(uniqueKeysWithValues: Shelf.allCases.map { ($0, library.closet.shelf($0, on: day).map(\.id)) }) }
     private func keep(_ d: Day) { let t = note; if t != library.closet.log(d)?.note ?? "" { library.change { $0.note(t, on: d) } } }
 
     private func actions(_ worn: [Piece], _ isToday: Bool) -> some View {
@@ -110,6 +118,7 @@ struct DayBoard: View {
                         Divider(); ForEach(dirty) { p in Button(p.title) { basket([p]) } }
                     } label: { Label("into the basket", systemImage: "basket") }.buttonStyle(ChipButton(rest: Theme.deep))
                 }
+                if note.isEmpty, !hasNote { Button("note", systemImage: "pencil") { withAnimation(.snappy) { hasNote = true }; Task { try? await Task.sleep(for: .milliseconds(60)); isWriting = true } }.buttonStyle(ChipButton(rest: Theme.deep)) }
                 Button("clear", systemImage: "xmark") { library.change("the day is empty again") { $0.unwear(ids, on: day) } }.buttonStyle(ChipButton(rest: Theme.deep))
             }
             .padding(.horizontal, 16)
@@ -120,13 +129,13 @@ struct DayBoard: View {
 
     @ViewBuilder private func outfits(_ c: Closet, _ worn: [Piece]) -> some View {
         let all = c.outfitsForToday, ids = Set(worn.map(\.id)), before = c.log(day.adding(days: -1)).map { c.pieces($0.pieces).filter { $0.gone == nil } } ?? []
-        if !all.isEmpty || worn.isEmpty && !before.isEmpty {
+        if !all.isEmpty || !before.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
                 Text("outfits").font(.serif(.title3)).padding(.horizontal, Theme.edge).accessibilityAddTraits(.isHeader)
                 ScrollView(.horizontal) {
                     HStack(alignment: .top, spacing: 12) {
-                        if worn.isEmpty, !before.isEmpty { card(before, day == navigator.today ? "the same as yesterday" : "the same as the day before", isOn: false, missing: []) }
-                        ForEach(all, id: \.outfit.id) { o in let p = c.pieces(o.outfit.pieces).filter { $0.gone == nil }; card(p, o.outfit.name ?? "", isOn: p.allSatisfy { ids.contains($0.id) }, missing: day == navigator.today ? o.missing : []) }
+                        if !before.isEmpty { card(before, day == navigator.today ? "the same as yesterday" : "the same as the day before", isOn: before.allSatisfy { ids.contains($0.id) }, missing: []) }
+                        ForEach(all, id: \.outfit.id) { o in let p = c.pieces(o.outfit.pieces).filter { $0.gone == nil }; card(p, o.outfit.name ?? "", isOn: p.allSatisfy { ids.contains($0.id) }, missing: day == navigator.today && !p.allSatisfy { ids.contains($0.id) } ? o.missing : []) }
                     }
                     .padding(.horizontal, Theme.edge)
                 }
@@ -137,9 +146,9 @@ struct DayBoard: View {
     private func card(_ p: [Piece], _ name: String, isOn: Bool, missing: [Piece]) -> some View {
         Button { let ids = p.map(\.id); if isOn { library.change { $0.unwear(ids, on: day) } } else { library.wear(ids, on: day) } } label: {
             VStack(alignment: .leading, spacing: 6) {
-                OutfitView(pieces: p).padding(10).frame(width: 128, height: 148).background(.field, in: .rect(cornerRadius: 18)).overlay(alignment: .top) { if isOn { Clothespin().offset(y: -8) } }
+                OutfitView(pieces: p).padding(9).frame(width: 108, height: 124).background(.field, in: .rect(cornerRadius: 18)).overlay(alignment: .top) { if isOn { Clothespin().offset(y: -8) } }
                 let words = missing.isEmpty ? name : [name, "\(missing.count) not ready"].filter { !$0.isEmpty }.joined(separator: ", ")
-                if !words.isEmpty { Text(words).font(.footnote).foregroundStyle(.quiet).lineLimit(2).multilineTextAlignment(.leading).frame(width: 128, alignment: .leading) }
+                if !words.isEmpty { Text(words).font(.footnote).foregroundStyle(.quiet).lineLimit(2).multilineTextAlignment(.leading).frame(width: 108, alignment: .leading) }
             }
             .padding(.top, 8).contentShape(.rect)
         }
@@ -148,10 +157,9 @@ struct DayBoard: View {
 
     private func shelves(_ c: Closet, _ worn: [Piece]) -> some View {
         let ids = Set(worn.map(\.id))
-        return LazyVStack(alignment: .leading, spacing: 0) {
+        return VStack(alignment: .leading, spacing: 0) {
             ForEach(Shelf.allCases, id: \.self) { s in
-                // The order stays as it was before today, so nothing moves away under a finger.
-                let here = c.shelf(s, on: day.adding(days: -1)).filter { ids.contains($0.id) || c.state($0) != .lent }
+                let here = c.pieces(order[s] ?? []).filter { ids.contains($0.id) || c.state($0) != .lent }
                 if !here.isEmpty {
                     VStack(alignment: .leading, spacing: 12) {
                         Text(s.name).font(.serif(.title3)).padding(.horizontal, Theme.edge).accessibilityAddTraits(.isHeader)
