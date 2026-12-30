@@ -7,6 +7,8 @@ struct ClosetScreen: View {
     @Environment(Library.self) private var library
     @Environment(Navigator.self) private var navigator
     @State private var finder = Finder()
+    @State private var isSearching = false
+    @FocusState private var isTyping: Bool
 
     var body: some View {
         @Bindable var navigator = navigator
@@ -18,14 +20,14 @@ struct ClosetScreen: View {
                 switch navigator.section {
                 case .outfits: OutfitList()
                 case .trips: TripList()
-                case .clothes: if c.present.isEmpty { if library.isLoaded { EmptyCloset() } } else { filters; clothes(c) }
+                case .clothes: if c.present.isEmpty { if library.isLoaded { EmptyCloset() } } else { if isSearching { search }; filters; clothes(c) }
                 }
             }
             .padding(.top, 4).padding(.bottom, 90)
         }
         .page(Theme.field).navigationTitle("closet")
-        .modifier(Searchable(isOn: navigator.section == .clothes && !c.present.isEmpty, text: $finder.text))
         .toolbar {
+            if navigator.section == .clothes, !c.present.isEmpty { ToolbarItem(placement: .topBarTrailing) { Button("find", systemImage: "magnifyingglass") { withAnimation(.snappy) { isSearching.toggle(); if !isSearching { finder.text = "" } }; isTyping = isSearching } } }
             ToolbarItem(placement: .topBarTrailing) {
                 switch navigator.section {
                 case .clothes: Menu("add", systemImage: "plus") { Button("draw it", systemImage: "scribble") { navigator.cover = .add }; Button("from photos", systemImage: "photo.on.rectangle") { navigator.cover = .photos } } primaryAction: { navigator.cover = .add }.accessibilityIdentifier("add")
@@ -34,6 +36,15 @@ struct ClosetScreen: View {
                 }
             }
         }
+    }
+
+    private var search: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "magnifyingglass").foregroundStyle(.fieldQuiet).accessibilityHidden(true)
+            TextField("name, color, brand, place", text: $finder.text).focused($isTyping).submitLabel(.done).autocorrectionDisabled().accessibilityLabel("find a piece")
+            Button("stop searching", systemImage: "xmark") { withAnimation(.snappy) { finder.text = ""; isSearching = false } }.labelStyle(.iconOnly).font(.footnote.weight(.bold)).frame(width: 44, height: 44).buttonStyle(.plain)
+        }
+        .padding(.leading, 14).background(.deep, in: .rect(cornerRadius: 14)).padding(.horizontal, Theme.edge)
     }
 
     @ViewBuilder private func clothes(_ c: Closet) -> some View {
@@ -85,12 +96,6 @@ struct ClosetScreen: View {
     }
 }
 
-private struct Searchable: ViewModifier {
-    let isOn: Bool
-    @Binding var text: String
-    func body(content: Content) -> some View { if isOn { content.searchable(text: $text, prompt: "find a piece") } else { content } }
-}
-
 /// The three parts of the closet, as words.
 private struct SectionTabs: View {
     @Binding var selection: ClosetScreen.Section
@@ -121,7 +126,7 @@ struct EmptyCloset: View {
     @Environment(Navigator.self) private var navigator
     var body: some View {
         VStack(alignment: .leading, spacing: 26) {
-            HStack(spacing: 26) { ForEach(0..<9, id: \.self) { _ in Hanger(group: .tops, scale: 1.5) } }.frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true).clipped()
+            Color.clear.frame(height: 27 * 1.5).frame(maxWidth: .infinity).overlay(alignment: .leading) { HStack(spacing: 26) { ForEach(0..<16, id: \.self) { _ in Hanger(group: .tops, scale: 1.5) } }.fixedSize() }.clipped()
                 .background(alignment: .top) { Rod().padding(.horizontal, -10).offset(y: 3.5 * 1.5 - Rod.height / 2) }.accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 10) {
                 Text("hang something up").font(.serif(.largeTitle))

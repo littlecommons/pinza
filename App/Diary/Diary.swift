@@ -58,7 +58,7 @@ private struct MonthView: View {
         return Button { navigator.open(.day(d)) } label: {
             ZStack(alignment: .topLeading) {
                 RoundedRectangle(cornerRadius: 10).fill(pieces.isEmpty ? Theme.block.opacity(future ? 0.25 : 0.7) : Theme.field)
-                if !pieces.isEmpty { OutfitView(pieces: pieces).padding(.horizontal, 3).padding(.top, 15).padding(.bottom, 4) }
+                if !pieces.isEmpty { OutfitView(pieces: { let seen = pieces.filter { $0.type.group != .underneath }; return seen.isEmpty ? pieces : seen }()).padding(.horizontal, 3).padding(.top, 15).padding(.bottom, 4) }
                 Text("\(d.day)").font(.system(size: 11, weight: isToday ? .bold : .medium, design: .serif)).foregroundStyle(isToday ? Theme.onAccent : pieces.isEmpty ? Theme.quiet : Theme.ink).padding(.horizontal, 5).padding(.vertical, 1).background(isToday ? Theme.accent : .clear, in: .capsule).padding(2)
                 if !(log?.note ?? "").isEmpty { Circle().fill(.walnut).frame(width: 5, height: 5).frame(maxWidth: .infinity, alignment: .trailing).padding(6) }
             }

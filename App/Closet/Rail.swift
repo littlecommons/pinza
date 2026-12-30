@@ -102,7 +102,7 @@ struct RailPiece: View {
                 .overlay(alignment: .top) { if !away, !chosen, state.isDirty { DropTag(isFull: state == .basket).offset(x: 11, y: piece.type.group.hangs ? 1 : -16) } }
                 .frame(minWidth: 44, minHeight: 44).contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plain).zIndex(away ? -1 : 0)
         .modifier(PieceMenu(piece: piece, isOn: action.hasMenu))
         .accessibilityLabel(piece.title).accessibilityValue([chosen ? "chosen" : nil, Say.state(state)].compactMap { $0 }.joined(separator: ", ")).accessibilityHint(action.hint).accessibilityAddTraits(chosen ? .isSelected : [])
     }

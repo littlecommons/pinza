@@ -21,7 +21,7 @@ enum PhotoWork {
 
     nonisolated private static func found(_ s: Seeing.Seen, source: Data?) -> Found {
         let original = UUID(), cut = s.cutout.map { _ in UUID() }
-        var p = Piece(s.kind ?? .tshirt, colors: s.colors.isEmpty ? nil : s.colors); p.showsPhoto = true
+        var p = Piece(s.kind ?? .other, colors: s.colors.isEmpty ? nil : s.colors); p.showsPhoto = true
         p.photo = Photo(original: original, cutout: cut, aspect: Pictures.aspect(s.original), cutoutAspect: s.cutout.flatMap(Pictures.aspect))
         var all = [original: s.original]; if let cut { all[cut] = s.cutout }
         return Found(piece: p, pictures: all, things: s.things, isGuessed: s.kind != nil, source: source)
@@ -77,6 +77,7 @@ struct PhotoAdd: View {
     @State private var isWorking = false
     @State private var isLeaving = false
     @State private var trouble = 0
+    @State private var asksKinds = false
 
     var body: some View {
         NavigationStack {
@@ -97,7 +98,8 @@ struct PhotoAdd: View {
             }
             .page().navigationTitle(found.isEmpty ? "" : Say.count(found.count, "piece")).navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("cancel", systemImage: "xmark") { if found.isEmpty { dismiss() } else { isLeaving = true } } } }
-            .safeAreaInset(edge: .bottom) { if !found.isEmpty { Button(found.count == 1 ? "hang it up" : "hang up all \(found.count)", action: save).buttonStyle(BigButton()).disabled(isWorking).column().padding(.vertical, 10).background(.paper) } }
+            .safeAreaInset(edge: .bottom) { if !found.isEmpty { Button(found.count == 1 ? "hang it up" : "hang up all \(found.count)", action: { if found.contains(where: { !$0.isGuessed }) { asksKinds = true } else { save() } }).buttonStyle(BigButton()).disabled(isWorking)
+                .confirmationDialog("the kind of \(Say.count(found.count { !$0.isGuessed }, "piece")) isn't known yet", isPresented: $asksKinds, titleVisibility: .visible) { Button("i'll choose") {}; Button("hang them up without", action: save) } message: { Text("the kind decides where a piece hangs and when it needs a wash. you can also choose it later.") }.column().padding(.vertical, 10).background(.paper) } }
             .confirmationDialog("leave these \(found.count)?", isPresented: $isLeaving, titleVisibility: .visible) { Button("don't keep them", role: .destructive) { dismiss() }; Button("hang them up", action: save) }
         }
         .tint(.ink).interactiveDismissDisabled(!found.isEmpty).onAppear { Rehearsals.photos { d in Task { isWorking = true; for x in d { await take([x]) }; isWorking = false } } }

@@ -193,7 +193,7 @@ struct Pen {
     var sketch: Sketch { sketch(hook: nil) }
     func sketch(hook: CGPoint?) -> Sketch {
         var b = CGRect.null
-        for l in layers { b = b.union(l.clip.map { l.path.boundingBox.intersection($0.boundingBox) } ?? l.path.boundingBox) }
+        for l in layers { let own = l.path.boundingBox.insetBy(dx: -(l.line ?? 0) / 2, dy: -(l.line ?? 0) / 2); b = b.union(l.clip.map { own.intersection($0.boundingBox) } ?? own) }
         return Sketch(layers: layers, box: b.insetBy(dx: -Pen.width / 2, dy: -Pen.width / 2), hook: hook)
     }
 }

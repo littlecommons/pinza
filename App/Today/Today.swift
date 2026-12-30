@@ -70,7 +70,7 @@ struct DayBoard: View {
             VStack(spacing: 0) {
                 if worn.isEmpty {
                     VStack(spacing: 8) { Text(isToday ? "what are you wearing?" : "what did you wear?").font(.serif(.title)); Text("touch a piece below, or an outfit.").foregroundStyle(.fieldQuiet) }
-                        .multilineTextAlignment(.center).padding(24).frame(maxWidth: .infinity, minHeight: 190)
+                        .multilineTextAlignment(.center).padding(24).frame(maxWidth: .infinity, minHeight: 150)
                 } else {
                     OutfitView(pieces: worn, limit: 3.2) { navigator.open(.piece($0.id)) }.frame(height: wide == .regular ? 440 : 320).padding(20).id(day)
                     actions(worn, isToday)
@@ -168,5 +168,6 @@ struct DayBoard: View {
 /// A day from the diary, on a page of its own.
 struct DayPage: View {
     let day: Day
-    var body: some View { ScrollView { DayBoard(day: day).padding(.top, 8).padding(.bottom, 90) }.page().navigationTitle(day.date.formatted(.dateTime.weekday(.wide).day().month(.wide)).lowercased()).navigationBarTitleDisplayMode(.inline) }
+    @Environment(Library.self) private var library
+    var body: some View { ScrollView { Group { if library.closet.pieces.isEmpty { FirstDay() } else { DayBoard(day: day) } }.padding(.top, 8).padding(.bottom, 90) }.page().navigationTitle(day.date.formatted(.dateTime.weekday(.wide).day().month(.wide)).lowercased()).navigationBarTitleDisplayMode(.inline) }
 }

@@ -41,8 +41,11 @@ public enum Seeing {
     private static func seen(original: Data, image: CGImage, cut: CGImage?, things: Int, words: [String: Float]) -> Seen {
         let outline = cut.flatMap { Pixels($0, side: 96) }
         let colors = Pixels(cut ?? image, side: 72)?.colors(onlyMiddle: cut == nil) ?? []
-        return Seen(original: original, cutout: cut.flatMap(Pictures.clear), things: things, colors: colors, kind: kind(words) ?? outline?.kind)
+        return Seen(original: original, cutout: cut.flatMap(Pictures.clear), things: things, colors: colors, kind: kind(words) ?? dyed(outline?.kind, colors))
     }
+
+    /// Blue trousers the shade of denim are nearly always jeans.
+    static func dyed(_ k: Kind?, _ colors: [Tint]) -> Kind? { k == .trousers && colors.first?.name == "denim" ? .jeans : k }
 
     // MARK: Cutting out
 
@@ -162,6 +165,9 @@ struct Pixels {
         if tall > 1.45 { return .dress }
         let waist = (Int(Double(h) * 0.3)..<Int(Double(h) * 0.5)).map(span).min() ?? 0
         if waist < above * 0.8, waist < below * 0.75, tall > 1.1 { return .dress }
+        // A shoe from the side opens at one end. Clothes are nearly the same left and right.
+        func middle(_ r: Range<Int>) -> Double { let m = r.compactMap { y -> Double? in let x = runs(y); return x.isEmpty ? nil : Double(x[0].lowerBound + x.last!.upperBound) / 2 }; return m.isEmpty ? 0 : m.reduce(0, +) / Double(m.count) }
+        if tall < 0.95, abs(middle(top) - middle(low)) > 0.09 * Double(w) { return .shoes }
         if above > below * 1.18 { return .tshirt }
         if below > above * 1.25 { return .skirt }
         return nil

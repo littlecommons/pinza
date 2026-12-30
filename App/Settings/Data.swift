@@ -100,8 +100,8 @@ private struct ArrivalSheet: View {
                         if parcel.unreadable > 0 { Text("\(Say.count(parcel.unreadable, "thing")) in the file can't be read and will be left out").foregroundStyle(.alert) }
                         if parcel.missingPictures > 0 { Text("\(Say.count(parcel.missingPictures, "picture")) aren't in the file. those pieces show their drawing.").foregroundStyle(.alert) }
                     }
-                    let pieces = plan.new.compactMap { $0 as? Piece }.filter { !$0.showsPhoto }.prefix(8)
-                    if !pieces.isEmpty { ScrollView(.horizontal) { HStack(spacing: 10) { ForEach(Array(pieces)) { FittedPiece(piece: $0).frame(width: 58, height: 70) } }.padding(14) }.scrollIndicators(.hidden).background(.field, in: .rect(cornerRadius: 18)) }
+                    let pieces = plan.new.compactMap { $0 as? Piece }.prefix(12)
+                    if !pieces.isEmpty { ScrollView(.horizontal) { HStack(spacing: 10) { ForEach(Array(pieces)) { p in Group { if p.showsPhoto, let d = p.photo.flatMap({ parcel.pictures[$0.shown] }), let i = Pictures.image(d, side: 220) { Image(decorative: i, scale: 1).resizable().scaledToFit() } else { FittedPiece(piece: { var q = p; q.showsPhoto = false; return q }()) } }.frame(width: 58, height: 70) } }.padding(14) }.scrollIndicators(.hidden).background(.field, in: .rect(cornerRadius: 18)) }
                     if !plan.different.isEmpty {
                         VStack(alignment: .leading, spacing: 10) {
                             Text("\(Say.count(plan.different.count, "thing")) here \(plan.different.count == 1 ? "is" : "are") different in the file:").foregroundStyle(.quiet)

@@ -52,7 +52,7 @@ struct RootView: View {
         TabView(selection: $navigator.tab) {
             Tab("today", systemImage: "sun.max", value: Navigator.Tab.today) { stack(.today) { TodayScreen() } }
             Tab("closet", systemImage: "hanger", value: Navigator.Tab.closet) { stack(.closet) { ClosetScreen() } }
-            Tab("wash", systemImage: "drop", value: Navigator.Tab.wash) { stack(.wash) { WashScreen() } }.badge(library.closet.washing.isEmpty ? 0 : library.closet.washing.count)
+            Tab("wash", systemImage: "drop", value: Navigator.Tab.wash) { stack(.wash) { WashScreen() } }
             Tab("diary", systemImage: "calendar", value: Navigator.Tab.diary) { stack(.diary) { DiaryScreen() } }
             Tab("settings", systemImage: "gearshape", value: Navigator.Tab.settings) { stack(.settings) { SettingsScreen() } }
         }

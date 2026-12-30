@@ -7,7 +7,7 @@ struct OutfitList: View {
     var body: some View {
         let c = library.closet
         if c.outfits.isEmpty { EmptyState(title: "no outfits yet", text: "when you like what you wear, save it from today's page. then the whole of it is one touch. or put one together with +.").column() }
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 158, maximum: 260), spacing: 14)], spacing: 20) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 158, maximum: 260), spacing: 14, alignment: .top)], spacing: 20) {
             ForEach(c.outfitsForToday, id: \.outfit.id) { o in
                 let p = c.pieces(o.outfit.pieces)
                 Button { navigator.cover = .outfit(o.outfit) } label: {

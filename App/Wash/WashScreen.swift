@@ -106,12 +106,13 @@ struct ClothesLine: View {
     @Environment(\.accessibilityReduceMotion) private var still
     @Environment(\.horizontalSizeClass) private var wide
     @State private var sways = false
+    @State private var room: CGFloat = 390
     var body: some View {
         let scale: CGFloat = wide == .regular ? 1.35 : 1.05, gap: CGFloat = 16
         let sizes = pieces.map { p in let b = Measure.box(p), k = p.type.group.hangs ? scale : scale * 1.5; return CGSize(width: max(b.width * k, 44), height: b.height * k) }
         let total = sizes.reduce(0) { $0 + $1.width + gap } + 40, tall = (sizes.map(\.height).max() ?? 0) + 56
         ScrollView(.horizontal) {
-            let width = max(total, 700), start = (width - total) / 2 > 150 ? 24 : (width - total) / 2 + 24
+            let width = max(total, room), start = (width - total) / 2 + 24 - gap / 2 + 8
             ZStack(alignment: .topLeading) {
                 Path { p in p.move(to: .init(x: -40, y: sag(-40, width))); for x in stride(from: -40, through: width + 40, by: 8) { p.addLine(to: .init(x: x, y: sag(x, width))) } }.stroke(Theme.accent, style: .init(lineWidth: 2, lineCap: .round)).accessibilityHidden(true)
                 ForEach(Array(pieces.enumerated()), id: \.element.id) { i, p in
@@ -126,7 +127,7 @@ struct ClothesLine: View {
             }
             .frame(width: width, height: tall, alignment: .topLeading)
         }
-        .scrollIndicators(.hidden).onAppear { if !still { sways = true } }
+        .scrollIndicators(.hidden).onGeometryChange(for: CGFloat.self) { $0.size.width } action: { room = $0 }.onAppear { if !still { sways = true } }
     }
     private func sag(_ x: CGFloat, _ w: CGFloat) -> CGFloat { let t = min(max(x / w, 0), 1); return 12 + 4 * 24 * t * (1 - t) }
 }

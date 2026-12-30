@@ -81,7 +81,7 @@ struct ChipChoice<T: Hashable>: View {
 struct EmptyState: View {
     let title: String, text: String
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) { Text(title).font(.serif(.title2)); Text(text).foregroundStyle(.quiet) }
+        VStack(alignment: .leading, spacing: 8) { Text(title).font(.serif(.title2)); Text(text).foregroundStyle(Theme.ink.opacity(0.78)) }
             .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 20).accessibilityElement(children: .combine)
     }
 }
@@ -164,5 +164,5 @@ struct NoticeBar: View {
 extension View {
     /// A page of the app: paper behind it, one column that doesn't get too wide.
     func page(_ paper: Color = Theme.paper) -> some View { foregroundStyle(.ink).background(paper).scrollContentBackground(.hidden) }
-    func column(_ width: CGFloat = 680) -> some View { padding(.horizontal, Theme.edge).frame(maxWidth: width).frame(maxWidth: .infinity) }
+    func column(_ width: CGFloat = 680) -> some View { padding(.horizontal, Theme.edge).frame(maxWidth: width, alignment: .leading).frame(maxWidth: .infinity) }
 }
