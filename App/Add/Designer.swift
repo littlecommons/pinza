@@ -87,13 +87,13 @@ struct Stage: View {
         GeometryReader { g in
             let scale = min((height - 30) / s.height, (g.size.width - 40) / s.width, 4)
             ZStack(alignment: .top) {
-                if piece.type.group.hangs { Rod().padding(.horizontal, -10).offset(y: 16 + 3.5 * scale - Rod.height / 2) }
+                if piece.type.group.hangs { Rod().padding(.leading, -10).padding(.trailing, -200).offset(y: 16 + 3.5 * scale - Rod.height / 2) }
                 if piece.showsPhoto, let id = piece.photo?.shown, let d = fresh[id], let i = UIImage(data: d) { Image(uiImage: i).resizable().scaledToFit().padding(20).frame(height: height) }
                 else { HungPiece(piece: piece, scale: scale).padding(.top, piece.type.group.hangs ? 16 : (height - s.height * scale) / 2) }
             }
             .frame(width: g.size.width, height: height, alignment: .top)
         }
-        .frame(height: height).background(.field).clipped().accessibilityElement(children: .ignore).accessibilityLabel(piece.title).accessibilityAddTraits([.isImage, .updatesFrequently])
+        .frame(height: height).background(.field).accessibilityElement(children: .ignore).accessibilityLabel(piece.title).accessibilityAddTraits([.isImage, .updatesFrequently])
     }
 }
 
@@ -106,15 +106,17 @@ struct AddScreen: View {
     @State private var piece = Piece(.tshirt)
     @State private var hung: [UUID] = []
     @State private var lift = false
+    @State private var room: CGFloat = 700
 
     var body: some View {
         NavigationStack {
             let layout = tall == .compact ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
             layout {
-                Stage(piece: piece, height: tall == .compact ? 240 : 250).offset(y: lift ? -40 : 0).opacity(lift ? 0 : 1).background(.field)
+                Stage(piece: piece, height: tall == .compact ? 240 : min(max(room * 0.36, 150), 250)).offset(y: lift ? -40 : 0).opacity(lift ? 0 : 1).background(.field)
                     .overlay(alignment: .bottomLeading) { if !hung.isEmpty { done } }
                 ScrollView { Designer(piece: $piece, round: hung.count).column(1060).padding(.vertical, 18) }
             }
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { room = $0 }
             .page().navigationTitle(hung.isEmpty ? "a new piece" : "\(Say.count(hung.count, "piece")) hung up").navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { if hung.isEmpty { Button("cancel", systemImage: "xmark") { dismiss() } } else { Button("done") { dismiss() } } }

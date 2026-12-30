@@ -114,7 +114,7 @@ struct ClothesLine: View {
         ScrollView(.horizontal) {
             let width = max(total, room), start = (width - total) / 2 + 24 - gap / 2 + 8
             ZStack(alignment: .topLeading) {
-                Path { p in p.move(to: .init(x: -40, y: sag(-40, width))); for x in stride(from: -40, through: width + 40, by: 8) { p.addLine(to: .init(x: x, y: sag(x, width))) } }.stroke(Theme.accent, style: .init(lineWidth: 2, lineCap: .round)).accessibilityHidden(true)
+                Path { p in p.move(to: .init(x: -40, y: sag(-40, width))); for x in stride(from: -40, through: width + 200, by: 8) { p.addLine(to: .init(x: x, y: sag(x, width))) } }.stroke(Theme.accent, style: .init(lineWidth: 2, lineCap: .round)).accessibilityHidden(true)
                 ForEach(Array(pieces.enumerated()), id: \.element.id) { i, p in
                     let x = start + sizes[..<i].reduce(0) { $0 + $1.width + gap }, s = sizes[i], y = sag(x + s.width / 2, width)
                     Button { tap(p) } label: {
@@ -129,7 +129,7 @@ struct ClothesLine: View {
         }
         .scrollIndicators(.hidden).onGeometryChange(for: CGFloat.self) { $0.size.width } action: { room = $0 }.onAppear { if !still { sways = true } }
     }
-    private func sag(_ x: CGFloat, _ w: CGFloat) -> CGFloat { let t = min(max(x / w, 0), 1); return 12 + 4 * 24 * t * (1 - t) }
+    private func sag(_ x: CGFloat, _ w: CGFloat) -> CGFloat { let t = x / w; return 12 + 4 * 24 * t * (1 - t) }
 }
 
 struct WashRow: View {

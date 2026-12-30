@@ -127,7 +127,7 @@ struct EmptyCloset: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 26) {
             Color.clear.frame(height: 27 * 1.5).frame(maxWidth: .infinity).overlay(alignment: .leading) { HStack(spacing: 26) { ForEach(0..<16, id: \.self) { _ in Hanger(group: .tops, scale: 1.5) } }.fixedSize() }.clipped()
-                .background(alignment: .top) { Rod().padding(.horizontal, -10).offset(y: 3.5 * 1.5 - Rod.height / 2) }.accessibilityHidden(true)
+                .background(alignment: .top) { Rod().padding(.leading, -10).padding(.trailing, -200).offset(y: 3.5 * 1.5 - Rod.height / 2) }.accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 10) {
                 Text("hang something up").font(.serif(.largeTitle))
                 Text("start with what you wear this week. draw a piece in a few touches, or take photos of many at once. everything else about it can wait.").foregroundStyle(.fieldQuiet)

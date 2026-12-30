@@ -47,7 +47,7 @@ struct Rail: View {
             .padding(.horizontal, Theme.edge).frame(height: tall + (shelf.hangs ? 6 : 0), alignment: shelf.hangs ? .top : .bottom)
         }
         .scrollIndicators(.hidden).scrollClipDisabled()
-        .background(alignment: .top) { if shelf.hangs { Rod().padding(.horizontal, -10).offset(y: 3.5 * scale - Rod.height / 2) } }
+        .background(alignment: .top) { if shelf.hangs { Rod().padding(.leading, -10).padding(.trailing, -200).offset(y: 3.5 * scale - Rod.height / 2) } }
         .padding(.bottom, shelf.hangs ? 4 : 10).background(alignment: .bottom) { if !shelf.hangs { Plank().padding(.horizontal, -4) } }
     }
 }
@@ -83,7 +83,7 @@ struct Rails: View {
                     ForEach(row.pieces) { p in RailPiece(piece: p, scale: scale(p), action: action).padding(.trailing, row.hangs ? Spacing.overlap(p.type.group) * scale(p) : 16) }
                 }
                 .padding(.horizontal, Theme.edge).frame(maxWidth: .infinity, alignment: .leading)
-                .background(alignment: .top) { if row.hangs { Rod().padding(.horizontal, -10).offset(y: 3.5 * 1.3 * k - Rod.height / 2) } }
+                .background(alignment: .top) { if row.hangs { Rod().padding(.leading, -10).padding(.trailing, -200).offset(y: 3.5 * 1.3 * k - Rod.height / 2) } }
                 .padding(.bottom, row.hangs ? 0 : 10).background(alignment: .bottom) { if !row.hangs { Plank().padding(.horizontal, -4) } }
             }
         }
