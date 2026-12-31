@@ -93,7 +93,7 @@ private struct Tile: View {
         Button(action: act) {
             VStack(spacing: 6) {
                 picture.frame(width: 60, height: 60)
-                Text(name).font(.caption).lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.8).frame(maxHeight: .infinity, alignment: .top)
+                Text(name).font(.caption).lineLimit(2, reservesSpace: true).multilineTextAlignment(.center).minimumScaleFactor(0.8)
             }
             .padding(8).frame(width: min(side, 150)).frame(minHeight: 104).background(.field, in: .rect(cornerRadius: 16)).overlay { if isOn { RoundedRectangle(cornerRadius: 16).strokeBorder(Theme.accent, lineWidth: 2.5) } }.contentShape(.rect)
         }
@@ -196,7 +196,7 @@ private struct SwatchTile: View {
         Button { withAnimation(.snappy) { act() } } label: {
             VStack(spacing: 6) {
                 Image(uiImage: Painter.cloth(paint, side: 60, pixels: pixels)).resizable().frame(width: 60, height: 60).clipShape(.rect(cornerRadius: 10))
-                Text(name).font(.caption).lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.8).frame(maxHeight: .infinity, alignment: .top)
+                Text(name).font(.caption).lineLimit(2, reservesSpace: true).multilineTextAlignment(.center).minimumScaleFactor(0.8)
             }
             .padding(8).frame(width: min(side, 150)).frame(minHeight: 104).background(.field, in: .rect(cornerRadius: 16)).overlay { if isOn { RoundedRectangle(cornerRadius: 16).strokeBorder(Theme.accent, lineWidth: 2.5) } }.contentShape(.rect)
         }

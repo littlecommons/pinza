@@ -60,10 +60,11 @@ private struct NewPiece: View {
     let bench: Workbench
     let hang: () -> Void, leave: () -> Void
     @State private var isLeaving = false
+    @Environment(\.verticalSizeClass) private var tall
     var body: some View {
         Editor(bench: bench).navigationTitle(bench.design.name).navigationBarTitleDisplayMode(.inline)
-            .safeAreaInset(edge: .bottom) { if !bench.types { Button("hang it up", action: hang).buttonStyle(BigButton()).column(1060).padding(.vertical, 8).background(.paper) } }
-            .navigationBarBackButtonHidden(bench.isTouched).toolbar { if bench.isTouched { ToolbarItem(placement: .topBarLeading) { Button("back", systemImage: "chevron.backward") { isLeaving = true } } } }
+            .safeAreaInset(edge: .bottom) { if !bench.types, tall != .compact { Button("hang it up", action: hang).buttonStyle(BigButton()).column(1060).padding(.vertical, 8).background(.paper) } }
+            .navigationBarBackButtonHidden(bench.isTouched).toolbar { if bench.isTouched { ToolbarItem(placement: .topBarLeading) { Button("back", systemImage: "chevron.backward") { isLeaving = true } } }; if tall == .compact { ToolbarItem(placement: .confirmationAction) { Button("hang it up", action: hang) } } }
             .confirmationDialog("leave it without hanging it up?", isPresented: $isLeaving, titleVisibility: .visible) { Button("don't keep it", role: .destructive, action: leave); Button("hang it up", action: hang) }
             .interactiveDismissDisabled(bench.isTouched)
     }

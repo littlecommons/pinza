@@ -39,6 +39,14 @@ case "cuts":
         for x in k.sleeves { add { $0.sleeve = x } }; for x in k.necks { add { $0.neck = x } }; for x in k.lengths { add { $0.length = x } }; for x in k.fits { add { $0.fit = x } }; for x in k.fronts { add { $0.front = x } }
     }
     sheet(all, args[2], columns: 10, cell: CGSize(width: 170, height: 210))
+case "speed":
+    // How long a full closet takes to draw for the first time, as large as on the rail of a phone.
+    let all = try! String(contentsOfFile: "pieces.txt", encoding: .utf8).split(separator: "\n").filter { !$0.hasPrefix("#") }.compactMap { l -> Piece? in
+        let w = l.split(separator: "|")[1].trimmingCharacters(in: .whitespaces).split(separator: " ", maxSplits: 1).map(String.init); guard var d = Form.named(w[0])?.design else { return nil }; if w.count > 1 { _ = d.read(w[1]) }; return Piece(d) }
+    var times: [(Double, String)] = []
+    for p in all { let t = ContinuousClock().measure { _ = Garments.image(Garments.sketch(Look(p)), group: p.type.group, scale: 1.6 * 3, hung: true) }; times.append((Double(t.components.attoseconds) / 1e15 + Double(t.components.seconds) * 1000, p.title)) }
+    times.sort { $0.0 > $1.0 }; print(all.count, "pieces,", Int(times.map(\.0).reduce(0, +)), "ms. slowest:", times.prefix(6).map { "\($0.1) \(Int($0.0))" }.joined(separator: ", "))
+case "before": sheet(Kind.allCases.flatMap { k -> [Piece] in let p = Piece(k); return [p, Piece(Design(from: p))] }, args[2], columns: 10, cell: CGSize(width: 176, height: 190))
 case "forms", "list":
     // Every starting point, or the hundred pieces of pieces.txt. A third word takes only some: a shelf, or a part of the name.
     let only = args.count > 3 ? args[3] : ""

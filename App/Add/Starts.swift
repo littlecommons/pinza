@@ -9,6 +9,7 @@ struct Starts: View {
     let choose: (Design) -> Void
     @Environment(Library.self) private var library
     @State private var text = ""
+    @State private var searches = false
     @State private var shelf: Shelf? = .tops
     @ScaledMetric(relativeTo: .caption) private var tile = 98.0
 
@@ -36,7 +37,8 @@ struct Starts: View {
             }
             .column(1060).padding(.vertical, 12)
         }
-        .scrollDismissesKeyboard(.immediately).page().searchable(text: $text, placement: .navigationBarDrawer(displayMode: .always), prompt: "kimono, hoodie, boots")
+        .scrollDismissesKeyboard(.immediately).page().searchable(text: $text, isPresented: $searches, placement: .navigationBarDrawer(displayMode: .always), prompt: "kimono, hoodie, boots")
+        .onChange(of: hung.count) { text = ""; searches = false }
     }
     private func chip(_ name: String, _ s: Shelf?) -> some View { Button(name) { withAnimation(.snappy) { shelf = s } }.buttonStyle(ChipButton(isOn: shelf == s)).accessibilityAddTraits(shelf == s ? .isSelected : []) }
     private func cell(_ name: String, _ p: Piece, _ act: @escaping () -> Void) -> some View {

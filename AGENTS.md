@@ -13,7 +13,7 @@ Write about it in plain, short words, without jargon.
   - `Forms.swift` has everything there is to start from, `Design.swift` what can be chosen. `pieces.txt` is a hundred real pieces as recipes: the wish list and its test.
   - `Storage`: SQLite, one JSON document for each item. A change is saved whole or not at all, and gives back its undo.
   - `Exchange`: the shared file (zip: `closet.json`, `clothes.csv`, `pictures/`), photos (background, color, kind). `SeeThrough` finds pictures that already have no background.
-  - `drawsheet`: pictures of the drawings, without a simulator.
+  - `drawsheet`: pictures of the drawings, without a simulator. `list` draws `pieces.txt`, `before` shows each kind from 1.0 (2) beside what it becomes when its drawing is changed (they must look like the same piece), `speed` times a full closet.
 - `App/`: the screens. `Shared/Library.swift` is the only way to the data. `Shared/Rehearsals.swift` and `Shared/Demo.swift` are for tests and pictures and are only in debug builds.
 - `docs/state.md`: every wish with its true state, and ideas for later.
 

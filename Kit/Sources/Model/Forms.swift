@@ -336,8 +336,21 @@ extension Design {
         let weave: Weave = switch p.pattern { case .plain, .knit: .plain; case .stripes: .stripes; case .pinstripes: .pinstripes; case .checks: .gingham; case .dots: .dots; case .flowers: .flowers; case .blocks: .halves; case .animal: .leopard }
         // What had a color of its own keeps it, and the rest follows the piece as before.
         paint = Paint(p.color, p.pattern == .knit ? .cable : paint.fabric, weave, more: p.pattern == .plain || p.pattern == .knit ? [] : [p.second])
-        if p.type == .watch { paints["metal"] = Paint(p.color); paints["straps"] = Paint(p.colors.count > 1 ? p.colors[1] : Tint(hex: 0x8A5A38), .leather) }
-        if p.type == .jewelry, p.colors.count > 1 { paints["gem"] = Paint(p.colors[1]) }; if p.type == .hat, p.colors.count > 1 { paints["band"] = Paint(p.colors[1]) }
+        // What the first drawings had as a matter of course, so that changing one thing doesn't change others.
+        let alike = p.second.distance(to: p.color) < 18
+        switch p.type {
+        case .watch: paints["metal"] = Paint(p.color); paints["straps"] = alike ? Paint(Tint(hex: 0x8A5A38), .leather) : Paint(p.second)
+        case .jewelry: if !alike { paints["gem"] = Paint(p.second) }
+        case .hat: if !alike { paints["band"] = Paint(p.second) }
+        case .glasses: _ = read("shape:round"); paints["lens"] = Paint(Tint(hex: 0x97A08F))
+        case .tights: paint.fabric = .plain
+        case .polo: self[.cuff] = "plain"
+        case .top: self[.fit] = "regular"
+        case .joggers: if c.fit == nil { self[.leg] = "straight" }; self[.ends] = "turned"
+        case .jumpsuit: self[.belt] = "tie"
+        case .slippers: set(.furlined, false)
+        default: break
+        }
         if p.type == .pajamas { paints["under"] = paint; if c.sleeve == .short { self[.sleeve] = "short" } }
     }
 
