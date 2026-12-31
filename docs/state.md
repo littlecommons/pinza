@@ -1,12 +1,13 @@
 # state, 31 december 2026
 
-The store version is made for the owner's own TestFlight, without extensions or special features.
+The store version is made for the owner's own TestFlight, without extensions or special features. The code is public at github.com/littlecommons/pinza.
 - 1.0 (1): the first file. **On a page with many cut-out photos they can stay empty**, sometimes after a restart too; nothing is lost.
 - 1.0 (2): that is repaired. Pictures without a background, such as a png, can be hung up, and pictures can come from files.
 - 1.0 (3): the clothing editor. Nearly any piece can be drawn, so that no picture is needed.
 - 1.0 (4): the cuts within one kind. Necks, collars, fits, lengths, shoulders, sleeves and hems that people really tell apart, visible on the rail too.
 - 1.0 (5): "low stand" is called mock neck, there is a mock-neck t-shirt to start from, and names with a hyphen are found as two words too.
 - 1.0 (6): buttons no longer fall onto the row below (the heel under the arrows, seen by the owner on their iPhone). When a shoe is pulled by hand its sole stays flat and the toes stay on it.
+- next: "source code" in settings, beside "write to us". It isn't in 1.0 (6).
 
 "tried" means used or looked at in the simulator. The owner uses it on their iPhone since 1.0 (5); what is written here was tried in the simulator.
 

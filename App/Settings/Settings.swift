@@ -102,7 +102,7 @@ private struct LittleCommonsSection: View {
                 }
                 .accessibilityHint("opens the browser")
             }
-            FlowRow(spacing: 10) { Link("littlecommons.org", destination: Brand.site); Link("write to us", destination: Brand.mail) }.buttonStyle(ChipButton()).padding(.top, 6)
+            FlowRow(spacing: 10) { Link("littlecommons.org", destination: Brand.site); Link("write to us", destination: Brand.mail); Link("source code", destination: Brand.source) }.buttonStyle(ChipButton()).padding(.top, 6)
             Text("\(Brand.name) \(Brand.version)").font(.footnote).foregroundStyle(.quiet)
         }
         .foregroundStyle(.ink)

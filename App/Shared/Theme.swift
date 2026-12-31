@@ -75,6 +75,7 @@ enum Brand {
     private static func letter(to who: String) -> URL { URL(string: "mailto:\(who)@littlecommons.org?subject=\(name)")! }
     static let site = URL(string: "https://littlecommons.org")!
     static let page = site.appending(path: info("BrandPage"))
+    static let source = URL(string: "https://github.com/littlecommons/pinza")!
     static let version = info("CFBundleShortVersionString")
 }
 
