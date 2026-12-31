@@ -43,7 +43,15 @@ public struct Form: Identifiable, Sendable {
         return Form(id: p[0], name: p[1], kind: Kind(rawValue: p[2])!, family: family, words: p[4], design: d)
     }
     private static let table = """
-    tshirt|t-shirt|tshirt|upper|tee shirt|body=white
+    tshirt|t-shirt|tshirt|upper|tee shirt crew|collar:fine body=white
+    boxytee|boxy t-shirt|tshirt|upper|tee square wide|collar:fine fit:boxy body=cream
+    croptee|cropped t-shirt|tshirt|upper|tee crop short|collar:fine length:crop body=butter
+    bigtee|oversized t-shirt|tshirt|upper|tee large loose baggy skate|collar:fine fit:oversized shoulders:dropped body=charcoal
+    babytee|fitted t-shirt|tshirt|upper|baby tee tight slim small cropped|collar:fine fit:slim length:waist neck:tight arm:slim body=pink
+    veetee|v-neck t-shirt|tshirt|upper|tee vneck|collar:fine neck:v body=light_grey
+    ringer|ringer t-shirt|tshirt|upper|tee contrast trim retro|collar:fine cuff:ribbed body=white collar=red cuffs=red
+    longtee|long-sleeved t-shirt|tshirt|upper|tee longsleeve|collar:fine sleeve:long body=navy
+    muscletee|sleeveless t-shirt|tshirt|upper|tee muscle tank gym|collar:fine sleeve:none shoulders:dropped body=grey
     tank|tank top|top|upper|vest sleeveless undershirt|shoulders:wide neck:scoop sleeve:none fit:slim length:hip body=grey
     top|top|top|upper|blouse sleeveless|sleeve:none neck:scoop fit:slim length:waist body=blush
     camisole|camisole|top|upper|cami strappy spaghetti|shoulders:thin neck:v sleeve:none fit:slim length:waist body=cream/satin
@@ -52,13 +60,20 @@ public struct Form: Identifiable, Sendable {
     bodysuit|bodysuit|top|upper|body leotard|fit:slim hem:legs neck:scoop sleeve:long arm:slim length:hip body=black
     corset|corset|top|upper|bustier bodice|shoulders:strapless neck:sweetheart sleeve:none fit:slim length:waist hem:points closing:lacing +seams body=burgundy/satin
     shirt|shirt|shirt|upper|button up oxford dress shirt|collar:shirt sleeve:long cuff:button length:long hem:curved closing:buttons body=white
+    campshirt|open-collar shirt|shirt|upper|camp cuban bowling hawaiian holiday|collar:camp sleeve:short cuff:plain fit:boxy hem:straight closing:buttons body=butter
+    bandshirt|collarless shirt|shirt|upper|grandad band mandarin linen|collar:stand sleeve:long cuff:button length:long hem:curved closing:buttons body=cream/linen
+    bigshirt|oversized shirt|shirt|upper|loose boyfriend large|collar:shirt sleeve:long cuff:button fit:oversized shoulders:dropped length:long hem:curved closing:buttons body=light_blue
     polo|polo|polo|upper|polo shirt golf|collar:polo closing:half cuff:ribbed body=sage
-    henley|henley|tshirt|upper|buttoned tee|closing:half sleeve:long arm:slim body=grey
+    henley|henley|tshirt|upper|buttoned tee|collar:fine closing:half sleeve:long arm:slim body=grey
     football|football shirt|tshirt|upper|soccer jersey sports kit|neck:v collar:rib cuff:ribbed fit:loose body=red/mesh collar=white
     jersey|jersey|top|upper|basketball sports kit vest|shoulders:wide neck:v sleeve:none fit:loose length:long +piping body=blue/mesh trim=white
     sportstop|sports top|tshirt|upper|running gym training base layer|fit:slim arm:slim +reflective body=teal
     rashguard|rash guard|swimwear|upper|swim shirt surf|fit:slim sleeve:long arm:slim collar:stand shoulders:raglan body=navy sleeves=teal
     jumper|jumper|knitwear|upper|sweater pullover knit turtleneck|fit:loose sleeve:long cuff:ribbed hem:ribbed collar:rib body=rust/knit
+    rollneck|roll-neck jumper|knitwear|upper|turtleneck polo neck sweater high|fit:loose sleeve:long cuff:ribbed hem:ribbed neck:high body=cream/knit
+    veejumper|v-neck jumper|knitwear|upper|sweater vneck|fit:regular sleeve:long cuff:ribbed hem:ribbed neck:v collar:rib body=navy/knit
+    cropjumper|cropped jumper|knitwear|upper|sweater crop boxy|fit:boxy length:crop sleeve:long cuff:ribbed hem:ribbed collar:rib body=pink/knit
+    halfzipjumper|half-zip jumper|knitwear|upper|sweater quarter zip troyer|fit:regular sleeve:long cuff:ribbed hem:ribbed collar:stand closing:halfzip body=forest/ribbed
     slipover|slipover|knitwear|upper|sweater vest knitted tank|sleeve:none neck:v collar:rib hem:ribbed body=camel/knit
     sweatshirt|sweatshirt|sweatshirt|upper|sweater crewneck|fit:loose sleeve:long cuff:ribbed hem:ribbed collar:rib body=light_grey
     hoodie|hoodie|sweatshirt|upper|hooded sweatshirt sweater zip|fit:loose sleeve:long cuff:ribbed hem:ribbed hood:hood +kangaroo body=light_grey
@@ -70,6 +85,7 @@ public struct Form: Identifiable, Sendable {
     puffervest|puffer vest|vest|upper|gilet body warmer bodywarmer|sleeve:none collar:stand closing:zip hem:gathered fit:loose +zipped body=mustard/puffer
     workvest|utility vest|vest|upper|fishing safari safety|sleeve:none neck:v closing:zip fit:loose +flap +chest2 body=beige/canvas
     blazer|blazer|blazer|upper|sports coat jacket suit jacket|collar:notch neck:deep sleeve:long length:long closing:buttons +flap body=navy
+    bigblazer|oversized blazer|blazer|upper|loose boyfriend jacket|collar:notch neck:deep fit:oversized shoulders:dropped sleeve:long length:long closing:buttons +flap body=grey/wool
     suit|suit|blazer|upper|two piece trousers tuxedo costume|collar:notch neck:deep sleeve:long length:long closing:buttons +flap body=charcoal
     bomber|bomber jacket|jacket|upper|jacket flight|fit:loose length:waist sleeve:long cuff:ribbed hem:ribbed collar:rib closing:zip +slant body=olive
     varsity|college jacket|jacket|upper|varsity letterman baseball|fit:loose length:waist sleeve:long cuff:ribbed hem:ribbed collar:rib closing:snaps +slant body=navy/wool sleeves=cream/leather
@@ -89,6 +105,12 @@ public struct Form: Identifiable, Sendable {
     robe|dressing gown|pajamas|upper|bathrobe robe terry|neck:wrap collar:shawl fit:loose sleeve:long length:knee closing:tie belt:tie +patch body=white/fleece
     labcoat|work coat|coat|upper|lab doctor chef apron|collar:notch neck:v sleeve:long length:knee closing:buttons +chest +patch body=white
     jeans|jeans|jeans|trousers|denim trousers pants|+jeans +stitches body=denim/denim
+    skinnyjeans|skinny jeans|jeans|trousers|tight denim pants|leg:skinny +jeans +stitches body=charcoal/denim
+    momjeans|tapered jeans|jeans|trousers|mom high waisted denim pants|leg:tapered top:high length:cropped +jeans +stitches body=light_blue/denim
+    widejeans|wide jeans|jeans|trousers|wide leg denim pants|leg:wide top:high +jeans +stitches body=denim/denim
+    baggyjeans|baggy jeans|jeans|trousers|loose skate denim pants|leg:baggy top:low +jeans +stitches body=light_blue/denim
+    bootcutjeans|bootcut jeans|jeans|trousers|boot cut denim pants|leg:bootcut +jeans +stitches body=navy/denim
+    flaredjeans|flared jeans|jeans|trousers|flares bell bottoms denim pants|leg:flared top:high +jeans +stitches body=denim/denim
     trousers|trousers|trousers|trousers|pants slacks suit|+slant body=navy
     chinos|chinos|trousers|trousers|pants cotton|leg:slim +slant body=beige
     cargo|cargo trousers|trousers|trousers|pants combat work|leg:wide +cargo +slant body=olive/canvas
@@ -104,10 +126,19 @@ public struct Form: Identifiable, Sendable {
     sportsshorts|sports shorts|shorts|trousers|gym running basketball football|length:short leg:wide top:drawstring closing:none ends:split +sidestripe body=black trim=white
     swimshorts|swim shorts|swimwear|trousers|trunks boardshorts bathing|length:short leg:wide top:drawstring closing:none +slant body=teal
     skirt|skirt|skirt|skirt|a-line|body=plum
+    miniskirt|mini skirt|skirt|skirt|short|length:mini body=red
+    pencilskirt|pencil skirt|skirt|skirt|office narrow tight|skirt:pencil top:high body=black
+    pleatedskirt|pleated skirt|skirt|skirt|pleats tennis school|skirt:pleated length:midi body=sage
+    longskirt|long skirt|skirt|skirt|maxi|skirt:tiered length:maxi top:elastic body=cream
     kilt|kilt|skirt|skirt|scottish tartan|skirt:kilt belt:leather belt=black/leather metal=silver body=red/wool/tartan(forest,navy)
     sarong|sarong|skirt|skirt|pareo lungi wrap longyi|skirt:wrap length:maxi top:low body=orange//leaves(cream)
     apronskirt|apron|other|fold|kitchen cook|shape:apron body=rust/canvas
     dress|dress|dress|dress|summer day frock|body=terracotta
+    teedress|t-shirt dress|dress|dress|tee oversized boxy|collar:fine fit:boxy waist:none skirt:straight length:mini body=grey
+    shiftdress|shift dress|dress|dress|straight sixties|fit:regular sleeve:none neck:boat waist:none skirt:straight length:mini body=orange
+    fitteddress|fitted dress|dress|dress|bodycon tight pencil sheath|sleeve:none neck:square waist:none skirt:pencil body=black
+    fulldress|full-skirted dress|dress|dress|skater swing fifties fit and flare|sleeve:none neck:sweetheart shoulders:wide skirt:full body=red
+    empiredress|empire dress|dress|dress|high waist long|neck:scoop sleeve:cap waist:empire length:maxi body=sage
     wrapdress|wrap dress|dress|dress|v neck|neck:wrap skirt:wrap sleeve:short arm:flutter closing:tie body=forest
     shirtdress|shirt dress|dress|dress|button|collar:shirt closing:buttons sleeve:elbow cuff:turned belt:tie body=light_blue
     slipdress|slip dress|dress|dress|satin evening night|shoulders:thin neck:cowl sleeve:none waist:none skirt:straight length:midi body=burgundy/satin
@@ -345,7 +376,7 @@ extension Design {
         case .glasses: _ = read("shape:round"); paints["lens"] = Paint(Tint(hex: 0x97A08F))
         case .tights: paint.fabric = .plain
         case .polo: self[.cuff] = "plain"
-        case .top: self[.fit] = "regular"
+        case .top: self[.fit] = "regular"; if self[.shoulders] != "thin" { self[.collar] = "fine" }
         case .joggers: if c.fit == nil { self[.leg] = "straight" }; self[.ends] = "turned"
         case .jumpsuit: self[.belt] = "tie"
         case .slippers: set(.furlined, false)
@@ -359,16 +390,16 @@ extension Design {
         let k = Form.named(form)?.kind ?? .other; var c = k.usualCut
         let sleeve = self[.sleeve], neck = self[.neck], length = self[.length]
         c.sleeve = sleeve == "none" ? Sleeve.none : ["cap", "short"].contains(sleeve) ? .short : ["elbow", "three"].contains(sleeve) ? .elbow : .long
-        c.neck = ["thin", "halter", "strapless", "off", "one"].contains(self[.shoulders]) ? .straps : ["v", "deep", "wrap", "keyhole"].contains(neck) ? .v : ["high", "mock"].contains(neck) ? .high : ["scoop", "sweetheart", "cowl"].contains(neck) ? .scoop : neck == "square" ? .square : .crew
-        c.length = ["crop", "waist", "mini", "micro", "short", "low"].contains(length) ? .short : ["maxi", "floor", "extra"].contains(length) ? .full : ["long", "midi", "thigh", "calf"].contains(length) ? .long : .regular
+        c.neck = ["thin", "halter", "strapless", "off", "one"].contains(self[.shoulders]) ? .straps : ["shallow", "v", "deep", "wrap", "keyhole"].contains(neck) ? .v : ["high", "mock"].contains(neck) ? .high : ["wide", "scoop", "sweetheart", "cowl"].contains(neck) ? .scoop : neck == "square" ? .square : .crew
+        c.length = ["ribs", "crop", "waist", "mini", "micro", "short", "low"].contains(length) ? .short : ["maxi", "floor", "extra"].contains(length) ? .full : ["long", "midi", "thigh", "calf"].contains(length) ? .long : .regular
         switch k {
         case .coat, .raincoat: c.length = ["calf", "floor"].contains(length) ? .full : length == "knee" || k == .raincoat && length == "thigh" ? .long : .regular
-        case .jacket: c.length = length == "crop" ? .short : ["waist", "hip"].contains(length) ? .regular : .long
+        case .jacket: c.length = ["ribs", "crop"].contains(length) ? .short : ["waist", "hip"].contains(length) ? .regular : .long
         case .socks: c.length = ["low", "ankle"].contains(length) ? .short : length == "knee" ? .long : .regular
         default: break
         }
         if k == .boots { c.length = ["low", "ankle"].contains(self[.shaft]) ? .short : ["high", "calf"].contains(self[.shaft]) ? .regular : .long }
-        c.fit = family == .trousers || family == .overall ? ["skinny", "slim", "tapered"].contains(self[.leg]) ? .slim : ["wide", "barrel", "harem", "balloon"].contains(self[.leg]) ? .wide : self[.leg] == "flared" ? .flared : .straight : ["pleated", "kilt"].contains(self[.skirt]) ? .pleated : ["straight", "pencil", "mermaid"].contains(self[.skirt]) ? .straight : .flared
+        c.fit = family == .trousers || family == .overall ? ["skinny", "slim", "tapered"].contains(self[.leg]) ? .slim : ["wide", "baggy", "barrel", "harem", "balloon"].contains(self[.leg]) ? .wide : ["flared", "bootcut"].contains(self[.leg]) ? .flared : .straight : ["pleated", "kilt"].contains(self[.skirt]) ? .pleated : ["straight", "pencil", "mermaid"].contains(self[.skirt]) ? .straight : .flared
         let closing = self[.closing]
         c.front = k == .sweatshirt ? (self[.hood] != "none" ? (closing == "zip" ? .zip : .hood) : .plain) : k == .coat && self[.hood] != "none" ? .hood : closing == "double" ? .double : closing.hasSuffix("zip") ? .zip : ["buttons", "snaps"].contains(closing) ? .buttons : has(.chest) || has(.chest2) ? .pocket : .plain
         let main = family == .watch ? paint(.metal) : paint, pattern = main.fabric == .cable ? .knit : main.weave.old

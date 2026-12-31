@@ -11,21 +11,37 @@ struct Editor: View {
     @Environment(\.dynamicTypeSize) private var type
     @State private var room = CGSize(width: 390, height: 700)
     @State private var picksKind = false
+    /// While somebody goes through the choices the drawing makes room for them.
+    @State private var isReading = false
+    /// Whether there is more below than fits.
+    @State private var goesOn = false
+    /// On a small phone it's lower, so that the second row of choices looks in and people see that there is more.
+    private var drawing: CGFloat { min(max(room.height * (type.isAccessibilitySize ? 0.34 : room.height < 560 ? 0.35 : 0.45), 165), 420) }
+    private struct Scrolled: Equatable { var y: CGFloat, all: CGFloat, seen: CGFloat }
 
     var body: some View {
         let beside = tall == .compact || room.width > 600
         let layout = beside ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
         layout {
-            Easel(bench: bench).frame(height: beside ? nil : min(max(room.height * (type.isAccessibilitySize ? 0.34 : 0.45), 170), 420)).frame(maxHeight: beside ? .infinity : nil)
+            Easel(bench: bench).frame(height: beside ? nil : isReading ? drawing * 0.62 : drawing).frame(maxHeight: beside ? .infinity : nil)
                 .overlay(alignment: .bottomLeading) { stepButton("undo", "arrow.uturn.backward", bench.canUndo) { bench.undo() } }
                 .overlay(alignment: .bottomTrailing) { stepButton("redo", "arrow.uturn.forward", bench.canRedo) { bench.redo() } }
             VStack(spacing: 0) {
                 areas
                 ScrollView { content.padding(.horizontal, Theme.edge).padding(.top, 14).padding(.bottom, 24).frame(maxWidth: .infinity, alignment: .leading) }.id(bench.area).scrollDismissesKeyboard(.interactively).scrollEdgeEffectHidden(true, for: .top).environment(\.isRoomy, beside && room.height > 760)
+                    .scrollIndicatorsFlash(onAppear: true).scrollIndicatorsFlash(trigger: bench.area)
+                    .onScrollGeometryChange(for: Scrolled.self) { Scrolled(y: ($0.contentOffset.y + $0.contentInsets.top).rounded(), all: $0.contentSize.height.rounded(), seen: $0.containerSize.height.rounded()) } action: { _, s in
+                        let more = s.all - s.seen - s.y > 24; if more != goesOn { goesOn = more }
+                        // It comes back at the very top. When little is hidden it stays as it is, or it would go back and forth.
+                        if beside { return }; if !isReading, s.y > 20, s.all - s.seen > drawing * 0.38 + 50 { withAnimation(.snappy) { isReading = true } } else if isReading, s.y <= 0 { withAnimation(.snappy) { isReading = false } }
+                    }
+                    // Above the button. Without one the choices run on to the edge of the screen.
+                    .overlay(alignment: .bottom) { if goesOn, !changesKind, tall != .compact { Hair() } }
             }
             .frame(maxWidth: beside ? min(room.width * 0.55, 460) : .infinity)
         }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { room = $0 }
+        .onChange(of: bench.area) { isReading = false }
         .page().sensoryFeedback(.selection, trigger: bench.touches)
         .toolbar { if changesKind { ToolbarItem(placement: .topBarTrailing) { Button("something else") { picksKind = true } } } }
         .sheet(isPresented: $picksKind) { NavigationStack { Starts { d in bench.start(d); picksKind = false }.navigationTitle("what is it?").navigationBarTitleDisplayMode(.inline).toolbar { ToolbarItem(placement: .cancellationAction) { Button("cancel", systemImage: "xmark") { picksKind = false } } } }.tint(.ink) }
@@ -114,8 +130,9 @@ private struct ShapeTools: View {
         let d = bench.design, offer = bench.offer
         VStack(alignment: .leading, spacing: 20) {
             ForEach(offer.options, id: \.trait) { t, all in
+                let focus = focus(t, all)
                 Row(name: t.name, chosen: d[t]) { ForEach(all) { o in
-                    Tile(design: with { $0[t] = o.id }, name: o.name, isOn: d[t] == o.id, focus: focus(t)) { withAnimation(.snappy) { bench.change { $0[t] = o.id } } }
+                    Tile(design: with { $0[t] = o.id }, name: o.name, isOn: d[t] == o.id, focus: focus) { withAnimation(.snappy) { bench.change { $0[t] = o.id } } }
                 } }
             }
             if !offer.extras.isEmpty {
@@ -126,8 +143,14 @@ private struct ShapeTools: View {
         }
     }
     private func with(_ f: (inout Design) -> Void) -> Design { var d = bench.design; f(&d); return d }
-    private func focus(_ t: Trait) -> CGRect? {
-        guard bench.design.family.hasShoulders else { return nil }
+    /// What the tiles of a trait look at. Where size is what differs they share one scale, or a boxy t-shirt would look like a slim one.
+    private func focus(_ t: Trait, _ all: [Option]) -> CGRect? {
+        let family = bench.design.family; guard family.hasShoulders || family == .trousers || family == .skirt else { return nil }
+        if [.fit, .length, .leg, .skirt, .shoulders, .sleeve, .arm, .top].contains(t) {
+            let b = all.map { o in Garments.sketch(with { $0[t] = o.id }, hangs: false).box }.reduce(CGRect.null) { $0.union($1) }, side = max(b.width, b.height)
+            return CGRect(x: b.midX - side / 2, y: b.midY - side / 2, width: side, height: side)
+        }
+        guard family.hasShoulders else { return nil }
         return switch t { case .neck, .collar: CGRect(x: -17, y: -11, width: 34, height: 34); case .hood: CGRect(x: -20, y: -14, width: 40, height: 40); default: nil }
     }
 }

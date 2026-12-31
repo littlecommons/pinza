@@ -53,6 +53,19 @@ import Testing
         for a in family.areas { for t in a.traits { for o in t.options(for: family) where !reached.contains("\(t):\(o.id)") { Issue.record("no \(family) offers \(t):\(o.id)") } }
             for e in a.extras where !reached.contains(e.rawValue) { Issue.record("no \(family) offers \(e)") } }
     }
+    /// Cuts have to be told apart at the size of a tile in the closet, in one color, or choosing them would be a word and nothing else.
+    /// How much of the drawing changes at least, in hundredths: whole outlines a lot, a neck only around the neck.
+    static let cuts = "tshirt fit 13.0 | tshirt length 7 | tshirt sleeve 5 | tshirt neck 0.9 | tshirt shoulders 2 | tshirt hem 2.5 | tshirt arm 1.5 | shirt fit 13 | shirt length 4 | shirt collar 0.5 | jumper fit 13 | jumper length 5 | bomber fit 13 | bomber length 5 | jeans leg 5 | jeans length 5 | skirt skirt 5 | skirt length 15 | dress fit 10 | dress skirt 3.5 | dress length 4 | dress waist 3.5".split(separator: "|").map { $0.split(separator: " ").map(String.init) }
+    @Test(arguments: cuts) func cutsDifferWhenSmall(_ cut: [String]) {
+        let id = cut[0], t = Model.Trait(rawValue: cut[1])!, least = Double(cut[2])!
+        let d = Form.named(id)!.design, all = Garments.options(d, t); #expect(all.count > 3)
+        for (n, a) in all.enumerated() { for b in all[(n + 1)...] { var x = d, y = d; x[t] = a.id; y[t] = b.id; let by = Garments.difference(x, y) * 100; #expect(by >= least, "\(id): \(a.name) and \(b.name) differ by \(by)") } }
+    }
+    /// Fit and length are chosen apart, so a t-shirt can be boxy and cropped.
+    @Test func fitAndLengthAreTwoThings() {
+        var looks: Set<Data> = [], n = 0; for f in Model.Trait.fit.options(for: .upper) { for l in Model.Trait.length.options(for: .upper) { var d = Form.named("tshirt")!.design; d[.fit] = f.id; d[.length] = l.id; looks.insert(Self.bytes(d)!); n += 1 } }
+        #expect(looks.count == n)
+    }
     @Test func fabricsAndPatternsShow() {
         for id in ["tshirt", "dress", "trousers", "sneakers", "tote"] {
             let d = Form.named(id)!.design

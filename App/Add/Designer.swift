@@ -40,6 +40,7 @@ struct AddScreen: View {
                 }
                 .navigationDestination(item: $bench) { b in NewPiece(bench: b) { hang(b) } leave: { bench = nil } }
         }
+        .frame(maxWidth: Rehearsals.room?.width ?? .infinity, maxHeight: Rehearsals.room?.height ?? .infinity)
         .tint(.ink).sensoryFeedback(.impact(weight: .light), trigger: hung.count)
         .onAppear { if let f = Rehearsals.value("-form").flatMap(Form.named) { var d = f.design; if let r = Rehearsals.value("-recipe") { _ = d.read(r.replacingOccurrences(of: ";", with: " ")) }; let b = Workbench(d); if let a = Rehearsals.value("-area") { b.area = a }; if let s = Rehearsals.value("-side").flatMap(Workbench.Side.init) { b.side = s }; if let p = Rehearsals.value("-part").flatMap(Part.init) { b.touch(p) }; bench = b } }
     }
@@ -63,7 +64,7 @@ private struct NewPiece: View {
     @Environment(\.verticalSizeClass) private var tall
     var body: some View {
         Editor(bench: bench).navigationTitle(bench.design.name).navigationBarTitleDisplayMode(.inline)
-            .safeAreaInset(edge: .bottom) { if !bench.types, tall != .compact { Button("hang it up", action: hang).buttonStyle(BigButton()).column(1060).padding(.vertical, 8).background(.paper) } }
+            .safeAreaInset(edge: .bottom, spacing: 0) { if !bench.types, tall != .compact { Button("hang it up", action: hang).buttonStyle(BigButton()).column(1060).padding(.vertical, 8).background(.paper) } }
             .navigationBarBackButtonHidden(bench.isTouched).toolbar { if bench.isTouched { ToolbarItem(placement: .topBarLeading) { Button("back", systemImage: "chevron.backward") { isLeaving = true } } }; if tall == .compact { ToolbarItem(placement: .confirmationAction) { Button("hang it up", action: hang) } } }
             .confirmationDialog("leave it without hanging it up?", isPresented: $isLeaving, titleVisibility: .visible) { Button("don't keep it", role: .destructive, action: leave); Button("hang it up", action: hang) }
             .interactiveDismissDisabled(bench.isTouched)

@@ -41,9 +41,11 @@ struct Starts: View {
         .onChange(of: hung.count) { text = ""; searches = false }
     }
     private func chip(_ name: String, _ s: Shelf?) -> some View { Button(name) { withAnimation(.snappy) { shelf = s } }.buttonStyle(ChipButton(isOn: shelf == s)).accessibilityAddTraits(shelf == s ? .isSelected : []) }
+    /// Tops and jackets are drawn at one scale, or an oversized t-shirt would look smaller than a normal one.
+    private func limit(_ p: Piece) -> CGFloat { switch p.type.group { case .tops, .layers: 1.04; case .bottoms: 1.2; default: .infinity } }
     private func cell(_ name: String, _ p: Piece, _ act: @escaping () -> Void) -> some View {
         Button(action: act) {
-            VStack(spacing: 8) { FittedPiece(piece: p).frame(height: 88).padding(.horizontal, 6); Text(name).font(.caption).lineLimit(2, reservesSpace: false).multilineTextAlignment(.center).minimumScaleFactor(0.85).frame(minHeight: 18) }
+            VStack(spacing: 8) { FittedPiece(piece: p, limit: limit(p)).frame(height: 88).padding(.horizontal, 6); Text(name).font(.caption).lineLimit(2, reservesSpace: true).multilineTextAlignment(.center).minimumScaleFactor(0.85) }
                 .padding(.vertical, 10).padding(.horizontal, 6).frame(maxWidth: .infinity).background(.field, in: .rect(cornerRadius: 18)).contentShape(.rect)
         }.buttonStyle(.plain).accessibilityLabel(name)
     }

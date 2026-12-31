@@ -42,7 +42,7 @@ extension Garments {
     public static func handles(_ d: Design) -> [Handle] {
         switch d.family {
         case .upper, .dress, .overall:
-            let f = Frame(d); var a = [Handle("neck", "neck", 0, max(d.neckDepth, 2)), Handle("shoulder", "shoulder", f.s, 4.6), Handle("side", "under the arm", f.c, f.ay), Handle("waist", "waist", f.w, f.wy)]
+            let f = Frame(d); var a = [Handle("neck", "neck", 0, max(d.neckDepth, 2)), Handle("shoulder", "shoulder", f.s, f.sy), Handle("side", "under the arm", f.c, f.ay), Handle("waist", "waist", f.w, f.wy)]
             if let s = Tailor(d).sleeveEnd(f) { a.append(Handle("sleeve", "end of the sleeve", s.x, s.y)) }
             if d.family == .upper { a += [Handle("hem", "hem", f.h, f.l), Handle("middle", "middle of the hem", 0, f.l)] }
             else if d.family == .dress { let k = Skirt(d, waist: f.w, at: f.wy); a += [Handle("hip", "hip", f.w + (k.h - f.w) * 0.45, f.wy + (k.end - f.wy) * 0.42), Handle("hem", "hem", k.h, k.end), Handle("middle", "middle of the hem", 0, k.end)] }
@@ -138,6 +138,21 @@ extension Garments {
         let now = d[t]; var out: [Option] = [], seen: [Data: Int] = [:]
         for o in t.options(for: d.family) { var n = d; n[t] = o.id; guard let b = look(n) else { continue }; if let s = seen[b] { if o.id == now { out[s] = o } } else { seen[b] = out.count; out.append(o) } }
         return out.count > 1 ? out : []
+    }
+    /// How different two drawings are at the size of a tile in the closet: the part of the larger one that is visibly another shade, 0 to 1.
+    /// Measured on one scale and from the same hanger, as they hang on a rail.
+    public static func difference(_ a: Design, _ b: Design) -> Double {
+        let size = 144, k = 1.2
+        func seen(_ d: Design) -> [UInt8] {
+            let c = CGContext(data: nil, width: size, height: size * 5 / 4, bitsPerComponent: 8, bytesPerRow: size * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+            let s = sketch(d, hangs: Form.named(d.form)?.kind.group.hangs ?? false); c.translateBy(x: 0, y: CGFloat(c.height)); c.scaleBy(x: 1, y: -1)
+            // The middle and the top stay where they are.
+            c.translateBy(x: CGFloat(size) / 2, y: 24); c.scaleBy(x: k, y: k); s.paint(in: c)
+            return Array(UnsafeRawBufferPointer(start: c.data!, count: c.bytesPerRow * c.height))
+        }
+        let x = seen(a), y = seen(b); var other = 0, all = 0
+        for i in stride(from: 0, to: min(x.count, y.count), by: 4) where x[i + 3] > 40 || y[i + 3] > 40 { all += 1; if (0..<4).contains(where: { abs(Int(x[i + $0]) - Int(y[i + $0])) > 34 }) { other += 1 } }
+        return all == 0 ? 0 : Double(other) / Double(all)
     }
     public static func extras(_ d: Design, _ a: Area) -> [Extra] {
         guard !a.extras.isEmpty else { return [] }

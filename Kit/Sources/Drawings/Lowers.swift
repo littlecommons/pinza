@@ -22,7 +22,7 @@ struct Skirt {
         func set(_ k: String) -> (h: CGFloat, side: (CGFloat) -> String, wavy: Bool) {
             switch k {
             case "straight": let h = w + 5.4; return (h, { "C \(w + 2) \(y + 7) \(w + 4.2) \(y + 14) \(w + 4.4) \(y + 22) L \(h) \($0)" }, false)
-            case "pencil": let h = w + 0.8; return (h, { "C \(w + 1.6) \(y + 7) \(w + 3.8) \(y + 14) \(w + 3.8) \(y + 21) C \(w + 3.8) \(y + 30) \(h + 0.8) \($0 - 14) \(h) \($0)" }, false)
+            case "pencil": let h = w - 1; return (h, { "C \(w + 2.4) \(y + 6) \(w + 5) \(y + 13) \(w + 5) \(y + 21) C \(w + 5) \(y + 31) \(h + 0.8) \($0 - 14) \(h) \($0)" }, false)
             case "full": let h = w + min(l * 0.44, 27); return (h, { "C \(w + 7) \(y + 6) \(h - 5) \($0 - l * 0.4) \(h) \($0)" }, true)
             case "pleated", "kilt": let h = w + min(l * 0.32, 22); return (h, { "C \(w + 2.4) \(y + 10) \(h - 3) \($0 - 18) \(h) \($0)" }, false)
             case "mermaid": let h = w + 17; return (h, { "C \(w + 4) \(y + 7) \(w + 5.4) \(y + 16) \(w + 4) \(y + l * 0.4) C \(w + 2) \(y + l * 0.62) \(w + 4) \(y + l * 0.76) \(h) \($0)" }, true)
@@ -74,19 +74,19 @@ struct Legs {
     var right: String
     init(_ d: Design, waist w: CGFloat, at y: CGFloat, onto: Bool) {
         style = d[.leg]; at = y
-        let rise: CGFloat = style == "harem" ? 58 : d[.top] == "high" || onto ? 30 : d[.top] == "low" ? 23 : 27, c = y + rise, tall: CGFloat = onto ? 3 : 0
+        let rise: CGFloat = style == "harem" ? 58 : onto ? 30 : d[.top] == "high" ? 33 : d[.top] == "low" ? 20 : 27, c = y + rise, tall: CGFloat = (onto ? 3 : d[.top] == "high" ? 4 : d[.top] == "low" ? -6 : 0) + (style == "baggy" ? 3 : 0)
         let long: CGFloat = switch d[.length] { case "micro": 33; case "short": 42; case "knee": 55; case "capri": 72; case "cropped": 86; case "extra": 106; default: 100 }
         let l = long + tall
-        end = y + l; crotch = min(c, y + l - 4); let c2 = crotch, e = end, hip = w + 4.6
-        let full: (CGFloat, CGFloat, CGFloat) = switch style { case "skinny": (6.6, 15.6, 18.8); case "slim": (6, 17.8, 20.4); case "wide": (2.6, 32, 28); case "flared": (4.4, 28, 19.6); case "tapered": (6.2, 16.8, 22.8); case "barrel": (6.4, 18.6, 30); case "harem": (9, 17, 33); case "balloon": (6, 19, 31); default: (4.4, 23, 23.4) }
+        end = y + l; crotch = min(c, y + l - 4); let c2 = crotch, e = end, hip = w + (style == "baggy" ? 8 : style == "tapered" ? 6.4 : style == "skinny" ? 3.4 : 4.6), flares = style == "flared" || style == "bootcut"
+        let full: (CGFloat, CGFloat, CGFloat) = switch style { case "skinny": (6.8, 13.8, 17.4); case "baggy": (3, 29, 28.4); case "bootcut": (5.4, 23.4, 18.8); case "slim": (6, 17.8, 20.4); case "wide": (2.6, 32, 28); case "flared": (4.4, 30.4, 19.2); case "tapered": (6.4, 16.4, 24.4); case "barrel": (6.4, 18.6, 30); case "harem": (9, 17, 33); case "balloon": (6, 19, 31); default: (4.4, 23, 23.4) }
         // Where the leg is cut off early it is still as wide as it would be there.
         let t = max(min((e - c2) / (y + 100 - c2), 1), 0.08), knee = full.2, bow = ["barrel", "harem", "balloon"].contains(style)
         var o = bow ? full.1 + (1 - t) * 9 : t < 0.5 ? hip + (knee - hip) * (t * 2) + (style == "wide" ? 3 : 0) : knee + (full.1 - knee) * (t * 2 - 1), i = 0.9 + (full.0 - 0.9) * (style == "wide" ? 1 : t * 0.9 + 0.1)
-        if t < 0.45, ["straight", "wide", "flared"].contains(style) { o = max(o, hip + 1.8) }
+        if t < 0.45, ["straight", "wide", "flared", "bootcut", "baggy"].contains(style) { o = max(o, hip + 1.8) }
         outer = o; inner = i; let k = c2 + (e - c2) * 0.45
         let hips = "C \(w + 1.6) \(y + 5) \(hip) \(y + 12) \(hip) \(y + 18)"
-        let out: String = style == "flared" && t > 0.8 ? "C \(hip + 0.6) \(c2) \(knee) \(k - 12) \(knee) \(k) C \(knee + 0.4) \(k + 14) \(o - 3) \(e - 16) \(o) \(e)" : bow ? "C \(hip + 3) \(y + 26) \(knee + 3) \(k - 6) \(knee + 1) \(k + 8) C \(knee) \(k + 20) \(o + 3) \(e - 8) \(o) \(e)" : "C \(hip + (style == "wide" ? 3 : 0.8)) \(c2) \((hip + o) / 2 + (o > hip ? 1 : 0)) \(k) \(o) \(e)"
-        let back = style == "flared" && t > 0.8 ? "C 6.4 \(e - 16) 8 \(k + 14) 7.4 \(k) C 6 \(k - 14) 2 \(c2 + 8) 0 \(c2)" : style == "harem" ? "C \(i - 1) \(e - 14) 5 \(c2 + 6) 0 \(c2)" : "C \(i - 0.6) \(k) 1.4 \(c2 + 6) 0 \(c2)"
+        let out: String = flares && t > 0.8 ? "C \(hip + 0.6) \(c2) \(knee) \(k - 12) \(knee) \(k) C \(knee + 0.4) \(k + 14) \(o - 3) \(e - 16) \(o) \(e)" : bow ? "C \(hip + 3) \(y + 26) \(knee + 3) \(k - 6) \(knee + 1) \(k + 8) C \(knee) \(k + 20) \(o + 3) \(e - 8) \(o) \(e)" : "C \(hip + (style == "wide" ? 3 : 0.8)) \(c2) \((hip + o) / 2 + (o > hip ? 1 : 0)) \(k) \(o) \(e)"
+        let back = flares && t > 0.8 ? "C 6.4 \(e - 16) 8 \(k + 14) 7.4 \(k) C 6 \(k - 14) 2 \(c2 + 8) 0 \(c2)" : style == "harem" ? "C \(i - 1) \(e - 14) 5 \(c2 + 6) 0 \(c2)" : "C \(i - 0.6) \(k) 1.4 \(c2 + 6) 0 \(c2)"
         let slit = d[.ends] == "split" ? "L \(o - 4) \(e + 0.2) L \(o - 1.6) \(e - min(14, l * 0.2)) L \(o - 5.4) \(e + 0.3) " : ""
         right = d[.ends] == "feet" ? "\(hips) \(out) C \(o + 1) \(e + 3) \(o + 5) \(e + 5) \(o + 6) \(e + 7) C \(o + 5) \(e + 9.6) \(o - 2) \(e + 9.6) \(i + 1) \(e + 8) L \(i) \(e + 0.8) \(back)" : "\(hips) \(out) \(slit)L \(i) \(e + 0.8) \(back)"
     }
@@ -106,11 +106,12 @@ extension Tailor {
                 let m = CGMutablePath(); for q in stride(from: -0.88, through: 0.9, by: 0.22) { m.addPath(curve("M \(x0 * q) \(a + (i == 0 ? 2 : 0.6)) L \(x1 * q) \(a + (b - a) * 0.42)")) }; line(m, ink(part), part, alpha: 0.5)
             }
             if d.has(.lace) { let x = h + 1; cloth(Self.scallops(from: CGPoint(x: -x, y: e + 1.4), to: CGPoint(x: x, y: e + 1.4), 4), .trim, folds: false) }
+            if part == .body { print(on: k.path(from: "M 0 \(y) L \(w) \(y)")) }
             return
         }
         if k.style == "tutu" {
             for (i, q) in [1.0, 0.94, 0.86].enumerated() { let x = h * CGFloat(q), b = y + (e - y) * (1 - CGFloat(i) * 0.09); var p = d.paint(part); p.fabric = .sheer; cloth(both("M 0 \(y) L \(w) \(y) C \(w + 12) \(y + 5) \(x - 2) \(b - (e - y) * 0.4) \(x) \(b) \(Self.frill(x, b))"), part, folds: false, paint: p) }
-            let m = CGMutablePath(); for q in stride(from: -0.9, through: 0.9, by: 0.15) { m.addPath(curve("M \(w * q) \(y + 1) C \(w * q * 1.6) \(y + 8) \(h * q) \(e - 20) \(h * q) \(e - 2)")) }; line(m, ink(part), part, alpha: 0.35); return
+            let m = CGMutablePath(); for q in stride(from: -0.9, through: 0.9, by: 0.15) { m.addPath(curve("M \(w * q) \(y + 1) C \(w * q * 1.6) \(y + 8) \(h * q) \(e - 20) \(h * q) \(e - 2)")) }; line(m, ink(part), part, alpha: 0.35); if part == .body { print(on: k.path(from: "M 0 \(y) L \(w) \(y)")) }; return
         }
         let p = k.path(from: "M 0 \(y) L \(w) \(y)"); cloth(p, part); if part == .body { print(on: p) }; Skirt.lines(&self, k, clip: p, part: part)
     }
@@ -130,6 +131,8 @@ extension Tailor {
         }
         _ = wide
         if g.style == "harem" || g.style == "balloon" { line(two(curve("M 6 \(g.at + 6) C 9 \(g.at + 26) 13 \(g.at + 44) 12 \(e - 26) M 16 \(g.at + 8) C 22 \(g.at + 30) 25 \(g.at + 50) 20 \(e - 18)")), ink, part, alpha: 0.5, clip: clip) }
+        // Where there is too much of it, it lies in folds above the shoe.
+        if g.style == "baggy" { let m = CGMutablePath(); for (k, a, b) in e - g.crotch > 40 ? [(5.0, 0.14, 0.62), (9.6, 0.4, 0.92), (14.6, 0.12, 0.5)] : [] as [(CGFloat, CGFloat, CGFloat)] { m.addPath(curve("M \(i + (o - i) * a) \(e - k - 1.6) C \(i + (o - i) * (a + 0.16)) \(e - k + 1) \(i + (o - i) * (b - 0.16)) \(e - k + 1) \(i + (o - i) * b) \(e - k - 1.6)")) }; m.addPath(curve("M 21 \(g.at + 15) C 19 \(g.at + 24) 14 \(g.crotch + 2) 8 \(g.crotch + 4)")); line(two(m), ink, part, alpha: 0.55, clip: clip) }
         if d.has(.pleats) { line(two(curve("M 9 \(g.at + 5) L 10 \(g.at + 17) M 12.6 \(g.at + 5) L 13 \(g.at + 14) M 10.4 \(g.at + 18) C 12 \(g.at + 40) \((o + i) / 2) \(e - 30) \((o + i) / 2) \(e)")), ink, part, alpha: 0.65, clip: clip) }
         if d.has(.sidestripe) { stripes(two(curve("M \(g.at < 1 ? 19 : 19) \(g.at) C 25 \(g.at + 14) \((o + 23) / 2) \(g.crotch + 10) \(o - 2.2) \(e + 1)")), clip) }
         if d.has(.reflective) { for y in [e - 20, e - 28] { line(curve("M -60 \(y) L 60 \(y)"), Tint(hex: 0xD9DCDC), .trim, width: 2.6, clip: clip) } }

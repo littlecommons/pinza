@@ -118,26 +118,26 @@ public enum Trait: String, CaseIterable, Sendable, Hashable {
             for f in families { t[Slot(trait: trait, family: f)] = all }
         }
         let shoulders: [Family] = [.upper, .dress, .overall]
-        add(.fit, shoulders, "slim|regular|loose|oversized")
-        add(.length, [.upper], "crop=cropped|waist=to the waist|hip=to the hip|long|thigh=to the thigh|knee=to the knee|calf|floor=to the floor")
+        add(.fit, shoulders, "slim|regular|loose|boxy|oversized")
+        add(.length, [.upper], "ribs=very cropped|crop=cropped|waist=to the waist|hip=to the hip|long|thigh=to the thigh|knee=to the knee|calf|floor=to the floor")
         add(.length, [.dress, .skirt], "mini|knee=to the knee|midi|maxi|floor=to the floor")
         add(.length, [.overall, .trousers], "micro=very short|short|knee=to the knee|capri|cropped|long|extra=extra long")
         add(.length, [.sock], "low|ankle|calf|knee"); add(.length, [.drape], "short|regular|long"); add(.length, [.glove], "short|regular|long")
-        add(.shoulders, shoulders, "set=regular|raglan|wide=wide straps|thin=thin straps|halter|one=one shoulder|off=off the shoulder|strapless")
-        add(.hem, [.upper], "straight|ribbed|curved|split=side slits|highlow=longer behind|slanted|points|ruffled|peplum|gathered|legs=closed, for a body")
+        add(.shoulders, shoulders, "set=regular|dropped|raglan|wide=wide straps|thin=thin straps|halter|one=one shoulder|off=off the shoulder|strapless")
+        add(.hem, [.upper], "straight|ribbed|elastic|gathered|curved|split=side slits|raw=raw edge|tied=tied in front|sideknot=tied at the side|highlow=longer behind|slanted|points|ruffled|peplum|legs=closed, for a body")
         add(.hem, [.dress, .skirt], "straight|slit=side slit|highlow=longer behind|slanted|points|ruffled")
-        add(.neck, shoulders, "round|v|deep=deep v|scoop|square|boat|sweetheart|high|mock=low stand|keyhole|cowl|wrap")
-        add(.collar, shoulders, "none|shirt|polo|camp=open collar|stand|round=round collar|notch=lapels|peak=peak lapels|shawl|sailor|funnel|bow|rib=ribbed band|frill")
+        add(.neck, shoulders, "round|tight=close and round|wide=wide and round|shallow=small v|v|deep=deep v|scoop|square|boat|sweetheart|high|mock=low stand|keyhole|cowl|wrap")
+        add(.collar, shoulders, "none|fine=thin band|rib=ribbed band|thick=thick band|shirt|buttondown=buttoned down|wing=long points|polo|camp=open collar|stand|round=round collar|notch=lapels|peak=peak lapels|shawl|sailor|funnel|bow|frill")
         add(.hood, shoulders, "none|hood|fur=with fur"); add(.hood, [.drape], "none|hood")
         add(.sleeve, shoulders, "none|cap|short|elbow|three=three quarter|long|extra=extra long")
         add(.arm, shoulders, "straight|slim|wide|puff=puffed|balloon|bell|flutter|kimono|batwing")
-        add(.cuff, shoulders, "plain|ribbed|button=buttoned|turned|gathered|lace|fur")
+        add(.cuff, shoulders, "plain|ribbed|button=buttoned|turned|rolled=rolled up|gathered|raw=raw edge|lace|fur")
         add(.closing, shoulders, "none|buttons|half=a few buttons|zip|halfzip=half a zip|slantzip=crossed zip|double=two rows|snaps|toggles|knots|side=at the side|tie|lacing|open")
         add(.closing, [.skirt], "none|buttons|zip|side=at the side"); add(.closing, [.trousers], "fly|buttons|none|tie|zip"); add(.closing, [.drape], "none|buttons|clasp")
         add(.belt, shoulders, "none|tie=tied|leather|rope|elastic|sash=wide sash|chain"); add(.belt, [.skirt, .trousers], "none|leather|tie=tied|chain|rope")
         add(.waist, [.dress], "natural=at the waist|empire=under the bust|low|none"); add(.waist, [.overall], "natural=at the waist|none|bib")
         add(.skirt, [.dress, .skirt], "aline=a-line|full|straight|pencil|pleated|tiered|mermaid|wrap|bubble|tutu=tulle|kilt")
-        add(.leg, [.trousers, .overall], "straight|skinny|slim|wide|flared|tapered|barrel|harem|balloon")
+        add(.leg, [.trousers, .overall], "straight|skinny|slim|tapered|wide|baggy|bootcut|flared|barrel|harem|balloon")
         add(.top, [.trousers, .skirt], "band=regular|high|low|elastic|drawstring|paperbag=gathered|bib|yoke")
         add(.ends, [.trousers, .overall], "plain|turned|ribbed|gathered|frayed|split|feet=with feet|lace")
         add(.cover, [.shoe], "closed|sneaker|open=low cut|backless|slide|thong|straps|clog|sporty")
@@ -183,7 +183,7 @@ extension Family {
     public var areas: [Area] {
         switch self {
         case .upper, .dress, .overall:
-            var a = [Area("body", self == .upper ? "body" : "top", [.fit, .shoulders] + (self == .upper ? [.length, .hem] : [.waist]), [.seams, .stitches, .tucks, .smocking], [.body, .hem, .metal]),
+            var a = [Area("body", self == .upper ? "body" : "top", self == .upper ? [.fit, .length, .shoulders, .hem] : [.fit, .shoulders, .waist], [.seams, .stitches, .tucks, .smocking], [.body, .hem, .metal]),
                      Area("neck", nil, [.neck, .collar, .hood], [], [.collar, .hood, .lining]), Area("sleeves", nil, [.sleeve, .arm, .cuff], [.elbows, .epaulettes], [.sleeves, .cuffs, .elbows])]
             if self == .dress { a.append(Area("skirt", nil, [.skirt, .length, .hem], [.train, .apron], [.below, .apron])) }
             if self == .overall { a.append(Area("legs", nil, [.leg, .length, .ends], [.rips, .sidestripe, .cargo], [.below])) }

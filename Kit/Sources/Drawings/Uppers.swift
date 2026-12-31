@@ -7,20 +7,26 @@ struct Frame {
     var s: CGFloat, c: CGFloat, w: CGFloat, h: CGFloat, l: CGFloat, nw: CGFloat, ay: CGFloat
     /// Where a waist is.
     var wy: CGFloat = 41
+    /// How far down the shoulder ends. A dropped one lies on the arm.
+    var sy: CGFloat = 4.6, isDropped = false
     init(_ d: Design) {
-        (s, c, w, h, ay) = switch d[.fit] { case "slim": (20, 22.6, 19.4, 22, 20.6); case "loose": (22.8, 27.4, 27, 26.6, 22.6); case "oversized": (26.4, 31.4, 31, 30.4, 26.6); default: (21, 25, 24.4, 25, 21) }
-        nw = 8.5; l = 41
+        (s, c, w, h, ay) = switch d[.fit] { case "slim": (20, 22.6, 19.4, 22, 20.6); case "loose": (22.8, 27.6, 27.6, 27.4, 22.8)
+            // As wide at the hem as under the arms, with straight shoulders; and large all over, falling off them.
+            case "boxy": (26, 30.4, 30.6, 30.6, 22.6); case "oversized": (28.4, 33, 33, 32, 28.4); default: (21, 25, 24.4, 25, 21) }
+        nw = 8.5; l = 41; if d[.fit] == "oversized" { sy = 6.6 } else if d[.fit] == "boxy" { sy = 3.8 }
         let k = Form.named(d.form)?.kind ?? .other, thick = d.paint.fabric
         // What goes over other clothes needs more room, and down needs the most.
         let more: CGFloat = (k.group == .layers ? 1.2 : 0) + (thick == .puffer ? 1.8 : thick == .fur || thick == .teddy ? 1 : 0); s += more * 0.7; c += more; w += more; h += more
         if d.family == .upper {
-            l = switch d[.length] { case "crop": 44; case "waist": 54; case "long": 76; case "thigh": 90; case "knee": 106; case "calf": 122; case "floor": 138; default: 66 }
-            if l > 66 { h += (l - 66) * (d[.hem] == "split" ? 0.05 : 0.1) }
+            l = switch d[.length] { case "ribs": 36; case "crop": 44; case "waist": 54; case "long": 76; case "thigh": 90; case "knee": 106; case "calf": 122; case "floor": 138; default: 66 }
+            if d[.fit] == "oversized", l > 50, l < 80 { l += l < 70 ? 11 : 6 }
+            if l > 70 { h += (l - 66) * (d[.hem] == "split" ? 0.05 : 0.1) }
             if l < 50 { h = max(w, c - 2.4) } else if l < 60 { h = (h + w) / 2 }
-            if ["ribbed", "gathered"].contains(d[.hem]) { h *= 0.94 }
+            if ["ribbed", "gathered", "elastic"].contains(d[.hem]) { h *= 0.94 } else if d[.hem] == "tied" { h *= 0.92 }
         }
         if d.family == .dress { wy = d[.waist] == "empire" ? 30 : d[.waist] == "low" ? 55 : 41; l = wy; if d[.fit] == "slim" { w = 18.4 } else { w -= 2 }; h = w; if d[.waist] == "empire" { w = 20.4; h = 20.4 } }
         if d.family == .overall { wy = 43; l = 44; h = w }
+        if d[.shoulders] == "dropped" { isDropped = true; s = c + 2.4; sy += 4; ay += 3; if l < 40 { ay = min(ay, 26) } }
     }
 }
 
@@ -29,13 +35,18 @@ extension Design {
     var isStrappy: Bool { ["thin", "halter", "strapless", "wide"].contains(self[.shoulders]) }
     var hasSleeves: Bool { !isStrappy && self[.sleeve] != "none" }
     var hasLapels: Bool { ["notch", "peak", "shawl"].contains(self[.collar]) }
+    /// A band around the neck, thin or thick.
+    var hasBand: Bool { ["fine", "rib", "thick"].contains(self[.collar]) }
+    var hasShirtCollar: Bool { ["shirt", "buttondown", "wing"].contains(self[.collar]) }
+    /// Under a collar or a hood, how wide a round neck is can't be seen.
+    var neck: String { let n = self[.neck]; return ["tight", "wide"].contains(n) && (hasShirtCollar || ["polo", "stand", "funnel", "round", "bow"].contains(self[.collar]) || !["", "none"].contains(self[.hood])) ? "round" : n }
     /// How far down the neck goes in the middle.
     var neckDepth: CGFloat {
         if self[.waist] == "bib" { return 15 }
-        let deep: CGFloat = switch self[.neck] { case "v": 17; case "deep": 32; case "scoop": 14.4; case "square": 12.6; case "boat": 3.6; case "sweetheart": 16.5; case "high", "mock": 0; case "cowl": 15; case "wrap": 27; default: 7.6 }
+        let deep: CGFloat = switch neck { case "tight": 4.4; case "wide": 11; case "shallow": 11.4; case "v": 17.6; case "deep": 32; case "scoop": 14.4; case "square": 12.6; case "boat": 4.4; case "sweetheart": 16.5; case "high", "mock": 0; case "cowl": 15; case "wrap": 27; default: 7.6 }
         if hasLapels { return family == .dress ? 24 : self[.neck] == "deep" ? 37 : 27 }
         if self[.collar] == "camp" { return 15 }
-        if ["shirt", "polo", "stand", "funnel", "round", "bow"].contains(self[.collar]) || self[.hood] != "none" { return min(deep, self[.neck] == "round" ? 7.6 : deep) }
+        if hasShirtCollar || ["polo", "stand", "funnel", "round", "bow"].contains(self[.collar]) || self[.hood] != "none" { return min(deep, neck == "round" ? 7.6 : deep) }
         return deep
     }
 }
@@ -45,10 +56,11 @@ extension Tailor {
     private func neckline(_ f: Frame) -> (cut: String, nw: CGFloat) {
         let n = f.nw, y = d.neckDepth
         if d.hasLapels || d[.collar] == "camp" { return ("M 0 \(y) L \(n) 0", n) }
-        return switch d[.neck] {
-        case "v": ("M 0 17 L \(n) 0", n); case "deep": ("M 0 32 C 3 19 \(n - 1) 8 \(n) 0", n); case "wrap": ("M 0 27 C 3.4 17 \(n - 0.8) 8 \(n) 0", n)
+        return switch d.neck {
+        case "tight": ("M 0 4.4 C 4.6 4.4 6.8 2.4 7.4 -0.2", 7.4); case "wide": ("M 0 11 C 8.4 11 12.8 6.4 13.4 1", 13.4); case "shallow": ("M 0 11.4 L 7.6 -0.2", 7.6)
+        case "v": ("M 0 17.6 L \(n) 0", n); case "deep": ("M 0 32 C 3 19 \(n - 1) 8 \(n) 0", n); case "wrap": ("M 0 27 C 3.4 17 \(n - 0.8) 8 \(n) 0", n)
         case "scoop": ("M 0 14.4 C \(n * 0.8) 14.4 \(n * 1.12) 8 \(n + 2) 0.4", n + 2); case "cowl": ("M 0 15 C \(n * 0.7) 14.6 \(n * 1.1) 8 \(n + 2) 0.4", n + 2)
-        case "square": ("M 0 12.6 L \(n + 0.6) 12.6 L \(n + 1.6) 0.4", n + 1.6); case "boat": ("M 0 3.6 C \(n * 0.9) 3.6 \(n + 3) 2.6 \(n + 6) 1", n + 6)
+        case "square": ("M 0 12.6 L \(n + 0.6) 12.6 L \(n + 1.6) 0.4", n + 1.6); case "boat": ("M 0 4.4 C \(n * 0.9) 4.4 \(n + 4) 3.4 \(n + 7) 1.2", n + 7)
         case "sweetheart": ("M 0 16.5 C 1.4 12 7 10.4 \(n + 1.4) 12.8 L \(n + 2) 0.4", n + 2); case "high", "mock": ("M 0 0 L \(n) 0", n)
         default: ("M 0 7.6 C \(n * 0.62) 7.6 \(n * 0.95) 4 \(n) 0", n)
         }
@@ -56,12 +68,14 @@ extension Tailor {
     /// The same without shoulders: from the middle to (x, y), where a strap or the arm begins.
     private func bust(_ x: CGFloat, _ y: CGFloat) -> String {
         switch d[.neck] {
-        case "v", "wrap": "M 0 \(y + 9) L \(x) \(y)"; case "deep": "M 0 \(y + 18) C 2 \(y + 9) \(x - 3) \(y + 4) \(x) \(y)"; case "square", "boat", "high", "mock": "M 0 \(y + 0.6) L \(x) \(y)"
+        case "shallow": "M 0 \(y + 5) L \(x) \(y)"; case "v", "wrap": "M 0 \(y + 9) L \(x) \(y)"; case "deep": "M 0 \(y + 18) C 2 \(y + 9) \(x - 3) \(y + 4) \(x) \(y)"; case "square", "boat", "high", "mock": "M 0 \(y + 0.6) L \(x) \(y)"
         case "sweetheart": "M 0 \(y + 5) C 1.4 \(y + 0.4) \(x * 0.45) \(y - 3.4) \(x * 0.72) \(y - 2) C \(x * 0.86) \(y - 1.4) \(x * 0.95) \(y - 0.6) \(x) \(y)"
         case "cowl": "M 0 \(y + 8) C 4 \(y + 8) \(x - 2) \(y + 4) \(x) \(y)"; case "scoop": "M 0 \(y + 5.4) C \(x * 0.6) \(y + 5.4) \(x * 0.9) \(y + 3) \(x) \(y)"; default: "M 0 \(y + 2.6) C \(x * 0.5) \(y + 2.6) \(x * 0.8) \(y + 1.4) \(x) \(y)"
         }
     }
 
+    /// How the seam of a sleeve bends: in around the shoulder, or nearly straight where it lies on the arm.
+    private func armhole(_ f: Frame) -> (CGPoint, CGPoint) { f.isDropped ? (CGPoint(x: f.s - 0.2, y: f.sy + 6), CGPoint(x: f.c + 0.6, y: f.ay - 7)) : (CGPoint(x: f.s - 1.6, y: f.sy + 4.4), CGPoint(x: f.c - 3.6, y: f.ay - 6)) }
     /// From the neck over the shoulder to under the arm.
     private func top(_ f: Frame) -> (right: String, left: String?) {
         let (cut, n) = neckline(f), c = f.c, ay = f.ay
@@ -70,15 +84,16 @@ extension Tailor {
         case "thin": let x = min(f.nw + 1.6, c - 8); return ("\(bust(x, 12.6)) C \(x + 3) 13.4 \(c - 4) \(ay - 2.4) \(c) \(ay)", nil)
         case "strapless": return ("\(bust(c - 3, 14.6)) L \(c - 0.6) \(ay - 5) L \(c) \(ay)", nil)
         case "halter":
-            let neck: String = switch d[.neck] { case "v", "deep", "wrap", "sweetheart", "cowl": "M 0 \(d[.neck] == "deep" ? 28 : 18) L \(f.nw - 3.4) -1.6"; case "scoop", "square": "M 0 10 C 4 10 \(f.nw - 3.6) 5 \(f.nw - 3.2) -1.6"; default: "M 0 1.6 C 3 1.4 \(f.nw - 3.4) 0.4 \(f.nw - 2.8) -1.6" }
+            let neck: String = switch d[.neck] { case "shallow": "M 0 11 L \(f.nw - 3.4) -1.6"; case "v", "deep", "wrap", "sweetheart", "cowl": "M 0 \(d[.neck] == "deep" ? 28 : 18) L \(f.nw - 3.4) -1.6"; case "scoop", "square": "M 0 10 C 4 10 \(f.nw - 3.6) 5 \(f.nw - 3.2) -1.6"; default: "M 0 1.6 C 3 1.4 \(f.nw - 3.4) 0.4 \(f.nw - 2.8) -1.6" }
             return ("\(neck) L \(f.nw - 0.2) -1.8 C \(f.nw + 1) 7 \(c - 7) 16 \(c) \(ay)", nil)
         case "one":
-            let right = "M 0 8.4 C 4 5.4 \(f.nw) 2.8 \(f.nw + 2.4) 0.2" + (d.hasSleeves ? " L \(f.s) 4.6 C \(f.s - 1.6) 9 \(c - 3.6) 15 \(c - 0.6) \(ay)" : " L \(f.nw + 7) 1.8 C \(f.nw + 5.6) 10 \(c - 5) 18 \(c) \(ay)")
+            let right = "M 0 8.4 C 4 5.4 \(f.nw) 2.8 \(f.nw + 2.4) 0.2" + (d.hasSleeves ? " L \(f.s) \(f.sy) C \(f.s - 1.6) \(f.sy + 4.4) \(c - 3.6) 15 \(c - 0.6) \(ay)" : " L \(f.nw + 7) 1.8 C \(f.nw + 5.6) 10 \(c - 5) 18 \(c) \(ay)")
             return (right, "M 0 8.4 C 5 12 \(c - 8) \(ay - 5) \(c - 1) \(ay - 3) L \(c) \(ay)")
         case "off": return ("M 0 14 C 8 14 \(c - 8) 13.4 \(c - 2.4) 12 L \(c - 0.6) \(ay)", nil)
         default:
-            if !d.hasSleeves { return ("\(cut) L \(f.s - 3) 3.2 C \(f.s - 5.4) 11 \(c - 4.4) \(ay - 2.6) \(c) \(ay)", nil) }
-            return ("\(cut) L \(f.s) 4.6 C \(f.s - 1.6) 9 \(c - 3.6) \(ay - 6) \(c - 0.6) \(ay)", nil)
+            if !d.hasSleeves { if f.isDropped { return ("\(cut) L \(f.s - 4.4) \(f.sy - 2.4) C \(f.s - 6) \(f.sy + 5) \(c - 5) \(ay - 5) \(c) \(ay)", nil) }
+                return ("\(cut) L \(f.s - 3) 3.2 C \(f.s - 5.4) 11 \(c - 4.4) \(ay - 2.6) \(c) \(ay)", nil) }
+            let (a, b) = armhole(f); return ("\(cut) L \(f.s) \(f.sy) C \(a.x) \(a.y) \(b.x) \(b.y) \(c - 0.6) \(ay)", nil)
         }
     }
 
@@ -87,13 +102,18 @@ extension Tailor {
     struct Arm { var path: CGPath, out: CGPoint, inn: CGPoint, dir: CGPoint, length: CGFloat }
     private func arm(_ f: Frame) -> Arm? {
         guard d.hasSleeves else { return nil }
-        let off = d[.shoulders] == "off", s = off ? f.c - 2.4 : f.s, y0: CGFloat = off ? 12 : 4.6, dy: CGFloat = off ? 5 : f.ay - 21, u = CGPoint(x: f.c - 0.6, y: f.ay)
+        let off = d[.shoulders] == "off", s = off ? f.c - 2.4 : f.s, y0: CGFloat = off ? 12 : f.sy, dy: CGFloat = off ? 5 : f.ay - 21, u = CGPoint(x: f.c - 0.6, y: f.ay)
         // The far and the near end of the sleeve, from the shoulder.
         var (o, i): (CGPoint, CGPoint) = switch d[.sleeve] {
         case "cap": (CGPoint(x: 7.4, y: 11.4), CGPoint(x: 2.4, y: 17.4)); case "elbow": (CGPoint(x: 16.4, y: 36), CGPoint(x: 7.4, y: 39.4)); case "three": (CGPoint(x: 16.6, y: 48), CGPoint(x: 8.2, y: 50.4))
         case "long": (CGPoint(x: 15.6, y: 60), CGPoint(x: 8.4, y: 61.4)); case "extra": (CGPoint(x: 15.2, y: 68), CGPoint(x: 7.8, y: 69.4)); default: (CGPoint(x: 13.4, y: 21.4), CGPoint(x: 5, y: 26.8))
         }
         let isCap = d[.sleeve] == "cap", isShort = isCap || d[.sleeve] == "short", shape = d[.arm]
+        let wide = d[.fit] == "boxy", large = d[.fit] == "oversized"
+        // Short sleeves of something square stand off, those of something large reach the elbow.
+        if d[.sleeve] == "short" { if wide { o = CGPoint(x: 13.4, y: 17.6); i = CGPoint(x: 7, y: 26.4) } else if large { o = CGPoint(x: 13.6, y: 24.6); i = CGPoint(x: 4, y: 30) } }
+        if f.isDropped { o.x *= 0.72; i.x *= 0.72; if d[.sleeve] == "short" { o.y += 1.6; i.y += 1.6 } }
+        if d[.cuff] == "rolled", shape != "kimono", !isCap { let t: CGFloat = isShort ? 0.2 : 0.12; o.x -= o.x * t; o.y -= o.y * t; i.x -= i.x * t * 0.6; i.y -= i.y * t }
         o.x += s; i.x += s; o.y += dy; i.y += dy
         if shape == "kimono" {
             let drop: CGFloat = d[.sleeve] == "long" || d[.sleeve] == "extra" ? 52 : isShort ? 30 : 40, reach: CGFloat = isShort ? 13 : 20
@@ -101,8 +121,8 @@ extension Tailor {
             return Arm(path: p, out: CGPoint(x: s + reach + 2.6, y: drop - 3), inn: CGPoint(x: s + reach - 0.6, y: drop + 0.6), dir: CGPoint(x: 0.06, y: 1), length: drop)
         }
         let mid = CGPoint(x: (o.x + i.x) / 2, y: (o.y + i.y) / 2), from = CGPoint(x: (s + u.x) / 2, y: (y0 + u.y) / 2), length = max(hypot(mid.x - from.x, mid.y - from.y), 1), dir = CGPoint(x: (mid.x - from.x) / length, y: (mid.y - from.y) / length), n = CGPoint(x: dir.y, y: -dir.x)
-        let room: CGFloat = switch shape { case "slim": 0.8; case "wide": 1.55; case "bell": 2.1; case "flutter": 1.7; case "balloon": 0.86; case "puff": 0.98; default: 1 }
-        let k = room * (f.s > 24 ? 1.16 : 1)
+        let room: CGFloat = switch shape { case "slim": 0.8; case "wide": 1.7; case "bell": 2.1; case "flutter": 1.7; case "balloon": 0.86; case "puff": 0.98; default: 1 }
+        let k = room * (wide ? 1.12 : large || f.s > 24 ? 1.16 : 1)
         o = CGPoint(x: mid.x + (o.x - mid.x) * k, y: mid.y + (o.y - mid.y) * k); i = CGPoint(x: mid.x + (i.x - mid.x) * k, y: mid.y + (i.y - mid.y) * k)
         // Never into the body.
         if !isCap, i.x < u.x + 0.6 { let x = u.x + 0.6 - i.x; i.x += x; o.x += x * 0.6 }
@@ -123,7 +143,8 @@ extension Tailor {
         // A wavy end for what falls loose.
         let end = shape == "flutter" ? "Q \(at(CGPoint(x: o.x * 0.75 + i.x * 0.25, y: o.y * 0.75 + i.y * 0.25), 3, 0)) \(mid.x) \(mid.y) Q \(at(CGPoint(x: o.x * 0.25 + i.x * 0.75, y: o.y * 0.25 + i.y * 0.75), 3, 0)) \(i.x) \(i.y)" : shape == "bell" ? "Q \(at(mid, 3.4, 0)) \(i.x) \(i.y)" : "L \(i.x) \(i.y)"
         // Raglan sleeves go on to the neck.
-        let back = d[.shoulders] == "raglan" ? "C \(u.x - 4) \(u.y - 7) \(f.nw + 5) 8 \(f.nw) 0 Z" : "C \(u.x - 3) \(u.y - 6) \(s - 1.6) \(y0 + 4.4) \(s) \(y0) Z"
+        let hole = armhole(f)
+        let back = d[.shoulders] == "raglan" ? "C \(u.x - 4) \(u.y - 7) \(f.nw + 5) 8 \(f.nw) 0 Z" : off || d[.shoulders] == "one" ? "C \(u.x - 3) \(u.y - 6) \(s - 1.6) \(y0 + 4.4) \(s) \(y0) Z" : "C \(hole.1.x) \(hole.1.y) \(hole.0.x) \(hole.0.y) \(s) \(y0) Z"
         return Arm(path: curve("M \(d[.shoulders] == "raglan" ? "\(f.nw) 0 L \(s) \(y0)" : "\(s) \(y0)") \(outer) \(end) \(inner) \(back)"), out: o, inn: i, dir: dir, length: length)
     }
     func sleeveEnd(_ f: Frame) -> CGPoint? { arm(f).map { CGPoint(x: ($0.out.x + $0.inn.x) / 2, y: ($0.out.y + $0.inn.y) / 2) } }
@@ -143,6 +164,8 @@ extension Tailor {
         case "ribbed": for p in only.count == 1 ? [band(5)] : [band(5), band(5).flipped] { cloth(p, .cuffs, folds: false) }; let m = CGMutablePath(); for t in stride(from: 0.2, to: 0.95, by: 0.2) { let p = CGPoint(x: o.x + (i.x - o.x) * t, y: o.y + (i.y - o.y) * t); m.addPath(curve("M \(back(p, 0.8)) L \(back(p, 4.2))")) }; line(twice(m), ink(.cuffs), .cuffs, alpha: 0.5)
         case "button": for p in only.count == 1 ? [band(5.4, 0.3)] : [band(5.4, 0.3), band(5.4, 0.3).flipped] { cloth(p, .cuffs, folds: false) }; let q = CGPoint(x: i.x + (o.x - i.x) * 0.35, y: i.y + (o.y - i.y) * 0.35); fill(twice(dot(q.x - a.dir.x * 2.7, q.y - a.dir.y * 2.7, 0.8)), d.paint(.closing).color, .closing)
         case "turned": for p in only.count == 1 ? [band(5.6, 1)] : [band(5.6, 1), band(5.6, 1).flipped] { cloth(p, .cuffs, folds: false) }; line(twice(curve("M \(back(o, 2.8, 1)) L \(back(i, 2.8, -1))")), ink(.cuffs), .cuffs, alpha: 0.6)
+        case "rolled": for p in only.count == 1 ? [band(5.4, 1.5)] : [band(5.4, 1.5), band(5.4, 1.5).flipped] { cloth(p, .cuffs, folds: false) }; line(twice(curve("M \(back(o, 1.8, 1.5)) L \(back(i, 1.8, -1.5)) M \(back(o, 3.6, 1.5)) L \(back(i, 3.6, -1.5))")), ink(.cuffs), .cuffs)
+        case "raw": fringe(twice(curve("M \(back(o, 0.2)) L \(back(i, 0.2))")), length: 1.7, part: .sleeves, step: 1.1)
         case "gathered": let m = CGMutablePath(); m.addPath(curve("M \(back(o, 2.6)) L \(back(i, 2.6))")); for t in stride(from: 0.15, to: 0.95, by: 0.18) { let p = CGPoint(x: o.x + (i.x - o.x) * t, y: o.y + (i.y - o.y) * t); m.addPath(curve("M \(back(p, 1.4)) L \(back(p, 5.6))")) }; line(twice(m), ink(.sleeves), .sleeves, alpha: 0.8)
         case "lace": let p = Self.scallops(from: o, to: i, 3.4); for q in only.count == 1 ? [p] : [p, p.flipped] { cloth(q, .trim, folds: false) }
         case "fur": let p = band(7, 1.6).fluffy(2.4, 2); for q in only.count == 1 ? [p] : [p, p.flipped] { cloth(q, .cuffs, folds: false) }
@@ -176,6 +199,9 @@ extension Tailor {
         switch kind {
         case "curved": "C \(h - 4) \(y + 4.8) \(h - 9) \(y + 6) \(h - 13) \(y + 6) L 0 \(y + 6)"
         case "points": "L \(h * 0.42) \(y + 6.4) L 0 \(y + 0.6)"
+        case "tied": "C \(h * 0.7) \(y - 0.6) \(h * 0.34) \(y - 3) 2 \(y - 5) L 0 \(y - 5)"
+        case "sideknot": left ? "C \(h * 0.6) \(y + 1.6) \(h * 0.3) \(y + 1.4) 0 \(y + 0.6)" : "C \(h * 0.86) \(y - 8.4) \(h * 0.4) \(y - 1) 0 \(y + 0.6)"
+        case "elastic": Self.puckers(h, y)
         case "slanted": left ? "L 0 \(y)" : "L 0 \(y)"
         case "highlow": "C \(h * 0.7) \(y - 2) \(h * 0.4) \(y - 11) 0 \(y - 12)"
         default: "C \(h * 0.6) \(y + 1.1) \(h * 0.3) \(y + 1.1) 0 \(y + 1.1)"
@@ -189,6 +215,9 @@ extension Tailor {
         let kind = d[.hem], end = f.l, tops = bib ? bibTop() : top(f)
         // Longer behind: the back is seen under the front.
         if family == .upper, kind == "highlow" { cloth(both("M 0 \(end - 20) L \(f.h - 1) \(end - 20) L \(f.h) \(end) C \(f.h * 0.8) \(end + 7) \(f.h * 0.4) \(end + 9) 0 \(end + 9)"), .lining, folds: false) }
+        // Open at the sides: the back hangs a little lower and shows in the slits.
+        let slit = min(22, max((end - 40) * 0.42, 5))
+        if family == .upper, kind == "split" { cloth(both("M 0 \(end - slit - 6) L \(f.h - 1) \(end - slit - 6) L \(f.h + 0.8) \(end + 3) C \(f.h * 0.6) \(end + 4.2) \(f.h * 0.3) \(end + 4.4) 0 \(end + 4.4)"), .lining, folds: false) }
         // The inside of the back, seen through the neck.
         if !d.isStrappy, !["one", "off"].contains(d[.shoulders]), !bib, d.neckDepth > 0 { let (cut, n) = neckline(f); fill(curve("M \(-n) 0 C \(-n * 0.6) 3 \(n * 0.6) 3 \(n) 0 L \(n) 40 L \(-n) 40 Z"), d.paint(.lining).color, .lining, clip: both(cut + " L \(n) -1 L 0 -1")); line(curve("M \(-n) 0 C \(-n * 0.6) 3 \(n * 0.6) 3 \(n) 0"), ink(.lining), .lining) }
         else if d[.shoulders] == "wide", d.neckDepth > 0 { let (cut, n) = neckline(f); fill(curve("M \(-n) 0.4 C \(-n * 0.7) 7 \(n * 0.7) 7 \(n) 0.4 L \(n) 34 L \(-n) 34 Z"), d.paint(.lining).color, .lining, clip: both(cut + " L \(n) -1 L 0 -1")); line(curve("M \(-n) 0.4 C \(-n * 0.7) 7 \(n * 0.7) 7 \(n) 0.4"), ink(.lining), .lining) }
@@ -201,7 +230,9 @@ extension Tailor {
         let out: CGPath
         if one {
             let side = "C \(f.c - 0.2) \(f.ay + 8) \(f.w + 0.6) \(f.wy - 8) \(f.w) \(f.wy) "
-            if family == .dress { let k = Skirt(d, waist: f.w, at: f.wy); out = both(tops.right + " " + side + k.side + " " + k.hem, left: tops.left.map { $0 + " " + side + k.side + " " + k.hem } ?? (k.left.map { tops.right + " " + side + $0 })) ; if let b = k.behind { cloth(b, .lining, folds: false) } }
+            // Wide and straight, it falls from under the arms without a waist.
+            if family == .dress, d[.skirt] == "straight", d[.fit] != "slim", ["straight", "slit"].contains(d[.hem]) { let k = Skirt(d, waist: f.w, at: f.wy), fall = "C \(f.c) \(f.ay + 16) \(f.c + 1) \(k.end - 30) \(f.c + 1.4) \(k.end) \(k.hem)"; out = both(tops.right + " " + fall, left: tops.left.map { $0 + " " + fall }) }
+            else if family == .dress { let k = Skirt(d, waist: f.w, at: f.wy); out = both(tops.right + " " + side + k.side + " " + k.hem, left: tops.left.map { $0 + " " + side + k.side + " " + k.hem } ?? (k.left.map { tops.right + " " + side + $0 })) ; if let b = k.behind { cloth(b, .lining, folds: false) } }
             else { let g = Legs(d, waist: f.w, at: f.wy, onto: true); out = both(tops.right + " " + side + g.right, left: tops.left.map { $0 + " " + side + g.right }) }
         } else {
             let waisted = "C \(f.c - 0.2) \(f.ay + 8) \(f.w + 0.4) \(f.wy - 8) \(f.w) \(f.wy)"
@@ -209,13 +240,15 @@ extension Tailor {
             if bib { down = "L \(f.w) \(f.wy)"; close = "straight" }
             else if family != .upper { down = "C \(f.c - 0.2) \(f.ay + (f.wy - f.ay) * 0.5) \(f.h + 0.4) \(end - (end - f.ay) * 0.3) \(f.h) \(end)"; close = "straight" }
             else if kind == "legs" { down = "\(waisted) C \(f.w + 1) 49 \(f.h + 0.6) 54 \(f.h) 58 C 14 62 7 68 4.4 79 L 0 79.4"; close = "" }
-            else if end < 50 { down = "C \(f.c) \(f.ay + 8) \(f.h) \(end - 8) \(f.h) \(end)" }
+            else if end < 50 { down = "C \(f.c) \(min(f.ay + 8, end - 6)) \(f.h) \(end - 8) \(f.h) \(kind == "sideknot" ? end - 9 : end)"; if kind == "sideknot" { left = "C \(f.c) \(min(f.ay + 8, end - 6)) \(f.h) \(end - 8) \(f.h) \(end)" } }
+            else if kind == "sideknot" { let on = "\(waisted) C \(f.w + 0.3) \(f.wy + (end - f.wy) * 0.4) \(f.h) \(end - (end - f.wy) * 0.4)"; down = "\(on) \(f.h - 1.4) \(end - 9)"; left = "\(on) \(f.h) \(end)" }
             else if kind == "peplum" { down = "\(waisted) C \(f.w + 5) \(f.wy + 5) \(f.w + 9) \(f.wy + 12) \(f.w + 10) \(max(end, f.wy + 14))"; close = "wave" }
-            else if kind == "gathered" { down = "\(waisted) C \(f.w + 1.4) \(end - 9) \(f.h + 3) \(end - 7) \(f.h) \(end - 1)" }
+            else if kind == "gathered" || kind == "elastic" { down = "\(waisted) C \(f.w + 1.4) \(end - 9) \(f.h + 3) \(end - 7) \(f.h) \(end - 1)" }
             else { down = "\(waisted) C \(f.w + 0.3) \(f.wy + (end - f.wy) * 0.4) \(f.h) \(end - (end - f.wy) * 0.3) \(f.h) \(kind == "slanted" ? end + 7 : end)" }
+            if kind == "split", family == .upper { down = "\(end < 50 ? "C \(f.c) \(min(f.ay + 8, end - 6)) \(f.h) \(end - 12)" : "\(waisted) C \(f.w + 0.3) \(f.wy + (end - f.wy) * 0.3) \(f.h) \(end - slit - 4)") \(f.h) \(end - slit) C \(f.h - 0.4) \(end - slit * 0.5) \(f.h - 2) \(end - slit * 0.3) \(f.h - 3) \(end)" }
             if kind == "slanted", family == .upper { left = "\(waisted) C \(f.w + 0.3) \(f.wy + (end - f.wy) * 0.3) \(f.h) \(end - 16) \(f.h) \(end - 8)" }
-            let h = kind == "peplum" ? f.w + 10 : f.h, foot = close == "" ? "" : close == "wave" ? Self.wave(h, max(end, f.wy + 14)) : hem(h, close == "slanted" ? end + 7 : end, close)
-            let other = left.map { "\(tops.left ?? tops.right) \($0) L 0 \(end)" } ?? tops.left.map { "\($0) \(down) \(foot)" }
+            let h = kind == "peplum" ? f.w + 10 : kind == "split" ? f.h - 3 : f.h, foot = close == "" ? "" : close == "wave" ? Self.wave(h, max(end, f.wy + 14)) : hem(h, close == "slanted" ? end + 7 : end, close)
+            let other = left.map { "\(tops.left ?? tops.right) \($0) \(kind == "sideknot" ? hem(f.h, end, kind, left: true) : "L 0 \(end)")" } ?? tops.left.map { "\($0) \(down) \(foot)" }
             out = both("\(tops.right) \(down) \(kind == "slanted" && family == .upper ? "L 0 \(end)" : foot)", left: other)
         }
         cloth(out, .body)
@@ -232,7 +265,7 @@ extension Tailor {
     /// Everything on top of the body, from the seams to the collar.
     private mutating func front(_ f: Frame, _ body: CGPath, bib: Bool) {
         let end = d.family == .upper ? f.l : body.boundingBox.maxY, main = ink(), closing = d[.closing], kind = d[.hem], h = f.h, ny = d.neckDepth, lace = d.has(.lace)
-        let foot = d.family == .upper ? (kind == "curved" ? end + 6 : kind == "highlow" ? end - 12 : end + 1) : d[.waist] == "none" ? (d.family == .overall ? f.wy + 27 : end) : f.wy
+        let foot = d.family == .upper ? (kind == "curved" ? end + 6 : kind == "highlow" ? end - 12 : kind == "tied" ? end - 7 : end + 1) : d[.waist] == "none" ? (d.family == .overall ? f.wy + 27 : end) : f.wy
         // Open in front: the lining shows between two edges.
         if closing == "open" {
             let x: CGFloat = d.family == .upper ? 6.4 : 4, n = f.nw - 1
@@ -246,8 +279,17 @@ extension Tailor {
             switch kind {
             case "ribbed": let b = curve("M \(-h - 3) \(end - 6) C \(-h * 0.5) \(end - 5) \(h * 0.5) \(end - 5) \(h + 3) \(end - 6) L \(h + 3) \(end + 4) L \(-h - 3) \(end + 4) Z"); overlay(b, .hem, clip: solid); line(curve("M \(-h - 1) \(end - 6) C \(-h * 0.5) \(end - 5) \(h * 0.5) \(end - 5) \(h + 1) \(end - 6)"), ink(.hem), .hem, clip: solid); let m = CGMutablePath(); for x in stride(from: -h + 2, to: h, by: 2.7) { m.addPath(curve("M \(x) \(end - 4.2) L \(x) \(end - 0.4)")) }; line(m, ink(.hem), .hem, alpha: 0.5, clip: solid)
             case "gathered": let b = curve("M \(-h - 3) \(end - 5) L \(h + 3) \(end - 5) L \(h + 3) \(end + 4) L \(-h - 3) \(end + 4) Z"); overlay(b, .hem, clip: body); line(curve("M \(-h - 3) \(end - 5) C \(-h * 0.5) \(end - 4.2) \(h * 0.5) \(end - 4.2) \(h + 3) \(end - 5)"), ink(.hem), .hem, clip: body)
+            case "elastic": let m = CGMutablePath(); for x in stride(from: -h + 1.6, to: h, by: 2.5) { m.addPath(curve("M \(x) \(end - 0.4) L \(x * 1.01) \(end - (Int(abs(x) * 10) % 3 == 0 ? 7.6 : 5.6))")) }; line(m, main, .body, alpha: 0.6, clip: body); line(curve("M \(-h - 3) \(end - 3) C \(-h * 0.5) \(end - 2.2) \(h * 0.5) \(end - 2.2) \(h + 3) \(end - 3)"), main, .body, clip: body)
+            case "raw": fringe(curve("M \(-h + 0.4) \(end) C \(-h * 0.5) \(end + 0.9) \(h * 0.5) \(end + 0.9) \(h - 0.4) \(end)"), length: 2.2, part: .body, step: 1.1)
+            case "tied", "sideknot":
+                // Folds run to the knot, and two ends hang from it.
+                let k = kind == "tied" ? CGPoint(x: 0, y: end - 5) : CGPoint(x: h * 0.8, y: end - 7.6), m = CGMutablePath()
+                for (x, y) in kind == "tied" ? [(-15, -7), (-9, -13), (9, -13), (15, -7)] : [(-20, -1), (-15, -9), (-8, -15)] as [(CGFloat, CGFloat)] { m.addPath(curve("M \(k.x + x * 0.22) \(k.y + y * 0.22) C \(k.x + x * 0.5) \(k.y + y * 0.36) \(k.x + x * 0.8) \(k.y + y * 0.7) \(k.x + x) \(k.y + y)")) }
+                line(m, main, .body, alpha: 0.6, clip: body)
+                for (a, b) in [(-4.4, 9.6), (3.6, 11)] as [(CGFloat, CGFloat)] { cloth(curve("M \(k.x - 1.2) \(k.y) L \(k.x + a - 1.8) \(k.y + b) L \(k.x + a + 2.2) \(k.y + b - 1.6) L \(k.x + 1.4) \(k.y) Z"), .body, folds: false) }
+                cloth(CGPath(ellipseIn: CGRect(x: k.x - 2.8, y: k.y - 2.4, width: 5.6, height: 4.8), transform: nil), .body, folds: false)
             case "ruffled": let y = end; let r = both("M 0 \(y - 3) L \(h + 0.4) \(y - 4) C \(h + 2) \(y) \(h + 3.4) \(y + 4) \(h + 4) \(y + 7) \(Self.frill(h + 4, y + 7))"); cloth(r, .hem, folds: false); folds(h, y - 2, y + 6, .hem)
-            case "split": let m = both("M 0 \(end) L \(h) \(end)"); _ = m; line(curve("M \(h - 1.4) \(end + 1) L \(h - 1) \(end - min(24, (end - 40) * 0.42)) M \(-h + 1.4) \(end + 1) L \(-h + 1) \(end - min(24, (end - 40) * 0.42))"), main, .body, clip: body); line(curve("M \(-h) \(end - 2) L \(h) \(end - 2)"), main, .body, alpha: 0.5, clip: body)
+            case "split": line(curve("M \(-h) \(end - 2) L \(h) \(end - 2)"), main, .body, alpha: 0.5, clip: body)
             case "legs": line(curve("M 4.6 76 C 7.6 67 14 62 \(h) 59.6 M -4.6 76 C -7.6 67 -14 62 \(-h) 59.6"), main, .body, alpha: 0.5, clip: body)
             case "curved": line(curve("M \(-h) \(end - 2.6) C \(-h + 5) \(end + 2.6) \(-h + 9) \(end + 3.8) \(-h + 13) \(end + 3.8) L \(h - 13) \(end + 3.8) C \(h - 9) \(end + 3.8) \(h - 5) \(end + 2.6) \(h) \(end - 2.6)"), main, .body, alpha: 0.45, clip: body)
             case "peplum": line(curve("M \(-f.w) \(f.wy) C -8 \(f.wy + 1.4) 8 \(f.wy + 1.4) \(f.w) \(f.wy)"), main, .body); folds(f.w + 8, f.wy + 3, end + 2, .body)
@@ -276,7 +318,7 @@ extension Tailor {
         collar(f, body)
         hood(f)
         if bib { for x in [1, -1] as [CGFloat] { cord(curve("M \(x * 9.4) 18 C \(x * 9) 10 \(x * 8) 4 \(x * 6.6) -1"), .body, width: 3); let b = box(x * 9.4 - 2, 15.6, 4, 4.4, 1); fill(b, d.paint(.metal).color, .metal); line(b, ink(.metal), .metal) }; line(curve("M -12 18 L 12 18"), main, .body, alpha: 0.6, clip: body) }
-        if d.has(.epaulettes) { for m in [1, -1] as [CGFloat] { let p = curve("M \(m * (f.nw + 2.4)) 1 L \(m * (f.s + 0.6)) 4.6 L \(m * (f.s - 0.6)) 8 L \(m * (f.nw + 2)) 4.4 Z"); cloth(p, .body, folds: false); fill(dot(m * (f.nw + 4.2), 3.2, 0.8), d.paint(.closing).color, .closing) } }
+        if d.has(.epaulettes) { for m in [1, -1] as [CGFloat] { let p = curve("M \(m * (f.nw + 2.4)) 1 L \(m * (f.s + 0.6)) \(f.sy) L \(m * (f.s - 0.6)) \(f.sy + 3.4) L \(m * (f.nw + 2)) 4.4 Z"); cloth(p, .body, folds: false); fill(dot(m * (f.nw + 4.2), 3.2, 0.8), d.paint(.closing).color, .closing) } }
         if d.has(.studs) { let m = CGMutablePath(); for i in 0..<6 { let t = CGFloat(i) / 5, x = f.nw + 3 + (f.s - f.nw - 4) * t, y = 3.2 + 3 * t; m.addPath(dot(x, y, 0.75)); m.addPath(dot(-x, y, 0.75)); m.addPath(dot(x, y + 3, 0.75)); m.addPath(dot(-x, y + 3, 0.75)) }; fill(m, d.paint(.metal).color, .metal); line(m, ink(.metal), .metal, alpha: 0.7) }
         if d.has(.badge) { let p = curve("M -13.6 19 L -7.6 19 L -7.6 23.6 C -7.6 26 -9.4 27.2 -10.6 27.8 C -11.8 27.2 -13.6 26 -13.6 23.6 Z"); fill(p, d.paint(.trim).color, .trim); line(p, ink(.trim), .trim) }
         if d.has(.bow) { bow(CGPoint(x: 0, y: max(ny + 1, d.isStrappy ? 17 : 8)), 5.4, .trim, tails: false) }
@@ -288,6 +330,8 @@ extension Tailor {
         let from = layers.count; cloth(p, part, folds: false, edge: false)
         for i in from..<layers.count { if let c = layers[i].clip { layers[i].clip = c.intersection(clip) } else { layers[i].clip = clip } }
     }
+    /// A hem drawn together: small bulges between the threads.
+    static func puckers(_ h: CGFloat, _ y: CGFloat) -> String { let n = max(Int(h / 2.5), 2), s = h / CGFloat(n); return (0..<n).map { i in let x = h - s * CGFloat(i); return "Q \(x - s * 0.5) \(y + 1.5) \(x - s) \(y)" }.joined(separator: " ") }
     static func frill(_ h: CGFloat, _ y: CGFloat) -> String { let n = max(Int(h / 5), 2), s = h / CGFloat(n); return (0..<n).map { i in let x = h - s * CGFloat(i); return "Q \(x - s * 0.5) \(y + 4) \(x - s) \(y)" }.joined(separator: " ") }
     /// Folds that start at the waist and open towards the hem.
     private mutating func folds(_ h: CGFloat, _ from: CGFloat, _ to: CGFloat, _ part: Part) { let m = CGMutablePath(); for t in [-0.75, -0.4, 0.1, 0.45, 0.8] as [CGFloat] { m.addPath(curve("M \(h * t * 0.86) \(from) L \(h * t) \(to)")) }; line(m, ink(part), part, alpha: 0.5) }
@@ -295,7 +339,7 @@ extension Tailor {
     private mutating func piping(_ f: Frame, _ body: CGPath, _ end: CGFloat) {
         let t = d.paint(.trim).color
         if d[.closing] == "open" { let x: CGFloat = 6.4; for m in [1, -1] as [CGFloat] { line(curve("M \(m * (f.nw - 1)) -1 C \(m * (f.nw - 1)) 14 \(m * x) 22 \(m * x) 40 L \(m * (x + (end > 80 ? 2.4 : 0.6))) \(end + 6)"), t, .trim, width: 1.8, clip: body) } }
-        else if d[.collar] == "none" || d[.collar] == "rib", !["thin", "strapless", "halter", "off", "one"].contains(d[.shoulders]) { let e = edge(neckline(f).cut); line(e, t, .trim, width: 1.8, clip: body) }
+        else if d[.collar] == "none" || d.hasBand, !["thin", "strapless", "halter", "off", "one"].contains(d[.shoulders]) { let e = edge(neckline(f).cut); line(e, t, .trim, width: 1.8, clip: body) }
         // Along the arms and the hem.
         if d.isStrappy || !d.hasSleeves { line(body, t, .trim, width: 2, clip: CGPath(rect: CGRect(x: -60, y: 2.6, width: 120, height: f.ay - 1), transform: nil).intersection(body)) }
         if d.family == .upper { line(curve("M \(-f.h - 3) \(end - 0.4) C \(-f.h * 0.5) \(end + 0.6) \(f.h * 0.5) \(end + 0.6) \(f.h + 3) \(end - 0.4)"), t, .trim, width: 2, clip: body) }
@@ -340,7 +384,7 @@ extension Tailor {
         switch d[.closing] {
         case "buttons":
             let w: CGFloat = d.hasLapels ? 0 : 1.9
-            if d.hasLapels { line(curve("M 0 \(ny) C 0.4 \(ny + 12) 1 \(foot - 9) \(d.form == "suit" || d.form == "blazer" ? 5 : 0.6) \(foot + 3)"), main, .body, clip: body); column(0, ny + 3, ny + (isLong && foot > 90 ? 38 : 13), 13, r: 1.4) }
+            if d.hasLapels { line(curve("M 0 \(ny) C 0.4 \(ny + 12) 1 \(foot - 9) \(d.form == "suit" || d.form == "blazer" ? 5 : 0.6) \(foot + 3)"), main, .body, clip: body); column(0, ny + 3, min(ny + (isLong && foot > 90 ? 38 : 13), max(foot - 4, ny + 4)), 13, r: 1.4) }
             else { line(curve("M \(-w) \(ny) L \(-w) \(foot + 8) M \(w) \(ny) L \(w) \(foot + 8)"), main, .closing, alpha: 0.6, clip: body); column(0, max(ny + 5, 13), foot - 6, large ? 11 : 9.4, r: large ? 1.3 : 1) }
         case "snaps": line(curve("M 3 \(ny) L 3 \(foot + 8)"), main, .closing, clip: body); let n = max(Int((foot - ny - 10) / 12), 2); for i in 0...n { let y = max(ny + 4, 12) + (foot - 8 - max(ny + 4, 12)) * CGFloat(i) / CGFloat(n), m = d.paints["closing"] != nil ? t : Tint(hex: 0xEFE3C8); fill(dot(0, y, 1.25), m, .closing); line(dot(0, y, 1.25), Pen.ink(for: m), .closing) }
         case "half": let low = min(max(ny + 14, 22), foot - 6), p = curve("M -2.1 \(max(ny - 2, 0)) L 2.1 \(max(ny - 2, 0)) L 2.1 \(low) L -2.1 \(low) Z"); fill(p, main, .closing, alpha: 0.12, clip: body); line(p, main, .closing, alpha: 0.8, clip: body); column(0, ny + 3.4, low - 3, 5)
@@ -356,7 +400,7 @@ extension Tailor {
         case "lacing": let low = min(foot - 3, 46), a = max(ny + 2, 17); line(curve("M -3.4 \(a - 1) L -2.8 \(low) M 3.4 \(a - 1) L 2.8 \(low)"), main, .body, clip: body); let m = CGMutablePath(); var y = a + 1; while y + 4 <= low { m.addPath(curve("M -3 \(y) L 3 \(y + 4) M 3 \(y) L -3 \(y + 4)")); y += 4 }; cord(m, .closing, width: 0.8); bow(CGPoint(x: 0, y: a), 3.4, .closing, tails: true)
         case "tie" where d[.belt] == "tie": break
         case "tie": if d.neckWraps { bow(CGPoint(x: d[.length] == "crop" ? 5 : f.w - 5, y: min(f.wy, foot - 4)), 5, .closing, tails: true, paint: d.paints["closing"] ?? d.paint) } else { bow(CGPoint(x: 0, y: ny + 2), 4.6, .closing, tails: true, paint: d.paints["closing"] ?? d.paint) }
-        default: if d[.collar] == "shirt" || d[.collar] == "camp", d[.closing] == "none" { line(curve("M 0 \(ny) L 0 \(ny + 6)"), main, .body, clip: body) }
+        default: if d.hasShirtCollar || d[.collar] == "camp", d[.closing] == "none" { line(curve("M 0 \(ny) L 0 \(ny + 6)"), main, .body, clip: body) }
         }
         if d.neckWraps, d[.closing] != "open" {
             // One side over the other, down to the waist or the hem.
@@ -395,13 +439,15 @@ extension Tailor {
         func pair(_ p: CGPath) { cloth(p, .collar, folds: false); cloth(p.flipped, .collar, folds: false) }
         func behind() { fill(curve("M \(-w + 1) -2.6 C -3 -0.6 3 -0.6 \(w - 1) -2.6 C \(w - 2) 1.6 4 5.4 0 7.4 C -4 5.4 \(-w + 2) 1.6 \(-w + 1) -2.6 Z"), d.paint(.lining).color, .lining); line(curve("M \(-w + 1) -2.6 C -3 -0.6 3 -0.6 \(w - 1) -2.6"), ink(.collar), .collar) }
         if ["thin", "strapless", "off", "one", "halter"].contains(d[.shoulders]) { return }
-        if d[.neck] == "high" || d[.neck] == "mock", !d.hasLapels, !["shirt", "polo", "stand", "funnel", "camp"].contains(d[.collar]) {
+        if d[.neck] == "high" || d[.neck] == "mock", !d.hasLapels, !d.hasShirtCollar, !["polo", "stand", "funnel", "camp"].contains(d[.collar]) {
             let h: CGFloat = d[.neck] == "high" ? 8.8 : 4.4; cloth(curve("M \(-w) 0.6 C \(-w + 1) -3 \(-w + 1.4) \(-h * 0.6) \(-w + 1.2) \(-h) C -3 \(-h - 1.4) 3 \(-h - 1.4) \(w - 1.2) \(-h) C \(w - 1.4) \(-h * 0.6) \(w - 1) -3 \(w) 0.6 C 4 3.4 -4 3.4 \(-w) 0.6 Z"), .collar, folds: false); if h > 5 { line(curve("M \(-w + 1.3) -4.6 C -3 -3 3 -3 \(w - 1.3) -4.6"), ink(.collar), .collar, alpha: 0.6) }
         }
-        if d[.neck] == "keyhole", ["none", "rib", "frill"].contains(d[.collar]) { let p = curve("M 0 7.4 C 1 10 2.2 13 1.6 16 C 1.2 18 -1.2 18 -1.6 16 C -2.2 13 -1 10 0 7.4 Z"); fill(p, d.paint(.lining).color, .lining); line(p, ink(), .body) }
-        if d[.neck] == "cowl", ["none", "rib"].contains(d[.collar]) { line(curve("M \(-w - 1) 4 C -7 17 7 17 \(w + 1) 4 M \(-w - 2.4) 7 C -9 21 9 21 \(w + 2.4) 7 M \(-w - 3) 12 C -9 26 9 26 \(w + 3) 12"), ink(), .body, alpha: 0.6, clip: body) }
+        if d[.neck] == "keyhole", ["none", "frill"].contains(d[.collar]) || d.hasBand { let p = curve("M 0 7.4 C 1 10 2.2 13 1.6 16 C 1.2 18 -1.2 18 -1.6 16 C -2.2 13 -1 10 0 7.4 Z"); fill(p, d.paint(.lining).color, .lining); line(p, ink(), .body) }
+        if d[.neck] == "cowl", d[.collar] == "none" || d.hasBand { fill(both("M 0 24.4 C 6 24.4 \(w) 17 \(w + 3) 9 L \(w + 2) 4 C 8 16 4 18.4 0 18.4 Z"), ink(), .body, alpha: 0.2, clip: body); fill(both("M 0 31 C 9 31 \(w + 2) 24 \(w + 5) 15 L \(w + 4) 12 C \(w + 1) 20 8 27.4 0 27.4 Z"), ink(), .body, alpha: 0.13, clip: body); line(curve("M \(-w - 1) 4 C -7 17 7 17 \(w + 1) 4 M \(-w - 2.4) 7 C -9 21 9 21 \(w + 2.4) 7 M \(-w - 3) 12 C -9 26 9 26 \(w + 3) 12"), ink(), .body, alpha: 0.6, clip: body) }
         switch d[.collar] {
         case "shirt": behind(); pair(curve("M 0 7.4 L 5.8 13.4 L \(w + 3.6) 3.6 C \(w + 2) 0 \(w + 0.4) -2 \(w - 1) -2.6 C \(w - 2) 1.6 4 5.4 0 7.4 Z"))
+        case "buttondown": behind(); pair(curve("M 0 7.4 L 5 15 L \(w + 2.6) 4 C \(w + 2) 0 \(w + 0.4) -2 \(w - 1) -2.6 C \(w - 2) 1.6 4 5.4 0 7.4 Z")); for m in [1, -1] as [CGFloat] { fill(dot(m * 5.3, 12.8, 0.8), d.paint(.closing).color, .closing); line(dot(m * 5.3, 12.8, 0.8), ink(.collar), .closing, alpha: 0.7) }
+        case "wing": behind(); pair(curve("M 0 7.4 L 11.6 19 L \(w + 6.4) 5 C \(w + 3) 0.6 \(w + 0.8) -2 \(w - 1) -2.6 C \(w - 2) 1.6 4 5.4 0 7.4 Z"))
         case "polo": behind(); pair(curve("M 0 7.4 L 5 12 L \(w + 3.2) 3.6 C \(w + 2) 0 \(w + 0.4) -2 \(w - 1) -2.6 C \(w - 2) 1.6 4 5.4 0 7.4 Z")); if d.has(.piping) { let e = curve("M 5 10.8 L \(w + 2.2) 3.2"); line(e + e.flipped, d.paint(.trim).color, .trim, width: 1) }
         case "camp": pair(curve("M 0 \(y + 0.6) L 6 5.6 L 11.6 11.4 L \(w + 4.6) 3.4 C \(w + 2) -0.4 \(w) -2 \(w - 1.4) -2.4 C \(w - 1.6) 2 \(w - 3) 5 0 \(y + 0.6) Z")); line(curve("M \(-w + 1.4) -2.4 C -3 -0.4 3 -0.4 \(w - 1.4) -2.4"), ink(.collar), .collar, width: 1.6)
         case "stand": let p = curve("M 0 6.4 L 0.6 1.8 C 4 0.6 \(w - 1.4) -1.4 \(w - 0.8) -3.8 L \(w + 1) 0.6 C \(w - 1) 3.4 4 5.8 0 6.4 Z"); fill(curve("M \(-w + 0.8) -3.8 C -3 -5 3 -5 \(w - 0.8) -3.8 C \(w - 1.4) -1.4 4 0.6 0 1.8 C -4 0.6 \(-w + 1.4) -1.4 \(-w + 0.8) -3.8 Z"), d.paint(.lining).color, .lining); line(curve("M \(-w + 0.8) -3.8 C -3 -5 3 -5 \(w - 0.8) -3.8"), ink(.collar), .collar); pair(p)
@@ -413,13 +459,17 @@ extension Tailor {
             pair(p); line(curve("M \(w) -0.4 C 4 2.6 -4 2.6 \(-w) -0.4"), Pen.ink(for: d.paint(.collar).color), .collar, width: 3.4); line(curve("M \(w) -0.4 C 4 2.6 -4 2.6 \(-w) -0.4"), d.paint(.collar).color, .collar, width: 2)
         case "sailor": pair(curve("M 0 \(max(y, 15) + 1) L \(w + 7) 14 L \(w + 9) 4 C \(w + 4) 0.6 \(w + 1) -1 \(w - 0.6) -1.6 Z")); let e = curve("M 1.6 \(max(y, 15) - 0.8) L \(w + 5.6) 12.4 L \(w + 7) 4.4"); line(e + e.flipped, d.paint(.trim).color, .trim, width: 1.1); bow(CGPoint(x: 0, y: max(y, 15) + 2), 4, .trim, tails: true)
         case "bow": cloth(curve("M \(-w) 0 C -5 -3 5 -3 \(w) 0 C \(w - 0.6) 4 4 7.4 0 7.8 C -4 7.4 \(-w + 0.6) 4 \(-w) 0 Z"), .collar, folds: false); bow(CGPoint(x: 0, y: 8.6), 6, .collar, tails: true)
-        case "rib" where d[.closing] == "open":
+        case "fine", "rib", "thick":
+            var k: CGFloat = d[.collar] == "fine" ? 0.56 : d[.collar] == "thick" ? 1.6 : 1
+            guard d[.closing] != "open" else {
             // A band all the way down both edges.
-            let t = d.paint(.collar).color, x: CGFloat = 6.4, end = f.l; for m in [1, -1] as [CGFloat] { let p = curve("M \(m * (w - 0.6)) -0.6 C \(m * (w - 1)) 14 \(m * x) 22 \(m * x) 40 L \(m * (x + (end > 80 ? 2.4 : 0.6))) \(end + 6)"); line(p, Pen.ink(for: t), .collar, width: 5, clip: body); line(p, t, .collar, width: 3.6, clip: body) }
-        case "rib":
+            let t = d.paint(.collar).color, x: CGFloat = 6.4, end = f.l; for m in [1, -1] as [CGFloat] { let p = curve("M \(m * (w - 0.6)) -0.6 C \(m * (w - 1)) 14 \(m * x) 22 \(m * x) 40 L \(m * (x + (end > 80 ? 2.4 : 0.6))) \(end + 6)"); line(p, Pen.ink(for: t), .collar, width: 3.6 * k + 1.4, clip: body); line(p, t, .collar, width: 3.6 * k, clip: body) }; break }
             guard !["high", "mock"].contains(d[.neck]) else { break }
-            let ring = edge(neckline(f).cut).copy(strokingWithWidth: 4.4, lineCap: .butt, lineJoin: .miter, miterLimit: 4), t = d.paint(.collar).color, e = edge(neckline(f).cut); line(e, Pen.ink(for: t), .collar, width: 4.6, clip: body.union(ring)); line(e, t, .collar, width: 3.2, clip: body.union(ring))
-            let back = curve("M \(-neckline(f).nw) 0 C \(-w * 0.6) 3 \(w * 0.6) 3 \(neckline(f).nw) 0"); line(back, Pen.ink(for: t), .collar, width: 3); line(back, t.mixed(with: Self.shadow, 0.18), .collar, width: 1.8)
+            // Where the neck is wide the band lies flat, or it would stand off the shoulders.
+            let flat = ["boat", "wide"].contains(d.neck), low: CGFloat = flat ? 1.1 : 0; if flat { k *= 1.5 }
+            let ring = flat ? body : edge(neckline(f).cut).copy(strokingWithWidth: 3.2 * k + 1.2, lineCap: .butt, lineJoin: .miter, miterLimit: 4), t = d.paint(.collar).color, e = edge(neckline(f).cut); line(e, Pen.ink(for: t), .collar, width: 3.2 * k + 1.4, clip: body.union(ring)); line(e, t, .collar, width: 3.2 * k, clip: body.union(ring))
+            if d[.collar] == "thick" { let m = CGMutablePath(); for r in e.rings(2) { for (i, p) in r.enumerated() where i > 0 && i < r.count - 1 { let q = r[i - 1], n = r[i + 1], l = max(hypot(n.x - q.x, n.y - q.y), 0.1), u = CGPoint(x: -(n.y - q.y) / l * 2, y: (n.x - q.x) / l * 2); m.move(to: CGPoint(x: p.x - u.x, y: p.y - u.y)); m.addLine(to: CGPoint(x: p.x + u.x, y: p.y + u.y)) } }; line(m, Pen.ink(for: t), .collar, alpha: 0.5, clip: body.union(ring)) }
+            let back = curve("M \(-neckline(f).nw) \(low) C \(-w * 0.6) 3 \(w * 0.6) 3 \(neckline(f).nw) \(low)"); if d.neck != "boat" { line(back, Pen.ink(for: t), .collar, width: flat ? 2 : 3); line(back, t.mixed(with: Self.shadow, 0.18), .collar, width: flat ? 0.9 : 1.8) }
         case "frill": let e = edge(neckline(f).cut).rings(3), m = CGMutablePath(); for r in e { for (i, p) in r.enumerated() where i > 0 { let q = r[i - 1], k: CGFloat = 1.5; m.move(to: q); m.addQuadCurve(to: p, control: CGPoint(x: (p.x + q.x) / 2 + (p.x > 0 ? 3 : -3) * k * 0.7, y: (p.y + q.y) / 2 + 3 * k)); m.closeSubpath() } }; cloth(m, .collar, folds: false)
         default: if !["high", "mock", "wrap", "cowl"].contains(d[.neck]), !d.isStrappy || d[.shoulders] == "wide", d[.waist] != "bib", d[.closing] != "open" { let c = neckline(f).cut; let e = edge(c); line(e, ink(), .body, width: 4.4, alpha: 0.16, clip: body) }
         }

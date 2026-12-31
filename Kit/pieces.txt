@@ -103,3 +103,17 @@ quilted bag with a chain | shoulderbag body=black/quilt handle:chain metal=gold 
 wide-brimmed straw hat | sunhat body=sand/straw band=black | partly: no straw
 bucket hat | buckethat body=green | no
 hoop earrings | earrings body=gold | no: only a necklace
+# everyday things that differ by their cut alone
+boxy cropped t-shirt | tshirt fit:boxy length:crop body=white | no: fit and length apart
+v-neck t-shirt, slim | tshirt neck:v fit:slim body=black | partly: no fit
+ringer t-shirt | tshirt collar=red cuff:ribbed cuffs=red body=white | no: colors for parts
+muscle tee | tshirt sleeve:none shoulders:dropped body=grey | no: shoulders
+baby tee | babytee body=light_blue !heart | no: fit, print
+t-shirt tied in front | tshirt hem:tied body=lilac | no: hem
+sleeves rolled up | tshirt cuff:rolled fit:boxy body=navy//breton(cream) | no: cuffs
+off-shoulder sweatshirt | sweatshirt shoulders:off fit:oversized body=light_grey | no: shoulders
+oversized shirt with long points | bigshirt collar:wing body=brown//pinstripes(cream) | no: fit, collar
+boxy jumper with a thick neckband | jumper fit:boxy collar:thick length:waist body=forest/knit | no: fit, band
+baggy low jeans | jeans leg:baggy top:low body=light_blue/denim | partly: only wide
+bootcut jeans | jeans leg:bootcut body=navy/denim | partly: only flared
+t-shirt dress | teedress body=grey !sun | no: straight, print

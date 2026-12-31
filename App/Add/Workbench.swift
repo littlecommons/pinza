@@ -20,7 +20,7 @@ import SwiftUI
 
     var area: String { didSet { if area != oldValue { settle() } } }
     var part = Part.body
-    var side = Side.color
+    var side = Side.shape
     /// Goes up when a part was touched, so that the drawing shows which one.
     var touches = 0
     var print: UUID?

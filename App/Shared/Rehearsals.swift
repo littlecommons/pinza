@@ -12,6 +12,7 @@ import SwiftUI
 ///   -open name      piece, photo-piece, shelf, day, trip, washed, resting, gone, wears, data, help, privacy; -n which one
 ///   -sheet name     add, photos, edit, basket, outfit, new-outfit, trip, packing, leave, lend; -n which one
 ///   -form name      with -sheet add, the editor with this to start from; -recipe "part=color;trait:choice", -area, -side and -part set it up
+///   -room 375x637   with -sheet add, the space that is left on the smallest iPhone
 ///   -photos a,b     files that arrive in the photos page as if they had been chosen
 ///   -import path    a file for the data page
 ///   -look dark      light or dark for this start only
@@ -32,6 +33,8 @@ nonisolated enum Rehearsals {
         false
         #endif
     }
+
+    static var room: CGSize? { let n = (value("-room") ?? "").split(separator: "x").compactMap { Double($0) }; return n.count == 2 ? CGSize(width: n[0], height: n[1]) : nil }
 
     static var libraryURL: URL {
         var folder = Library.folder

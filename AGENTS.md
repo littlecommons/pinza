@@ -13,16 +13,16 @@ Write about it in plain, short words, without jargon.
   - `Forms.swift` has everything there is to start from, `Design.swift` what can be chosen. `pieces.txt` is a hundred real pieces as recipes: the wish list and its test.
   - `Storage`: SQLite, one JSON document for each item. A change is saved whole or not at all, and gives back its undo.
   - `Exchange`: the shared file (zip: `closet.json`, `clothes.csv`, `pictures/`), photos (background, color, kind). `SeeThrough` finds pictures that already have no background.
-  - `drawsheet`: pictures of the drawings, without a simulator. `list` draws `pieces.txt`, `before` shows each kind from 1.0 (2) beside what it becomes when its drawing is changed (they must look like the same piece), `speed` times a full closet.
+  - `drawsheet`: pictures of the drawings, without a simulator. `list` draws `pieces.txt`, `before` shows each kind from 1.0 (2) beside what it becomes when its drawing is changed (they must look like the same piece), `speed` times a full closet, `near` lists the choices that look most alike, `try out.png 5 260 "tshirt fit:boxy" ...` draws recipes at one scale.
 - `App/`: the screens. `Shared/Library.swift` is the only way to the data. `Shared/Rehearsals.swift` and `Shared/Demo.swift` are for tests and pictures and are only in debug builds.
 - `docs/state.md`: every wish with its true state, and ideas for later.
 
 ## commands
 
 - `tools/build.sh [release]`: makes the project and builds for the simulator, 1 to 2 minutes.
-- `tools/store.sh`: makes the signed file for TestFlight in `build/store`. It uploads nothing. `tools/store.sh simulator` makes the same version for a simulator.
+- `tools/store.sh`: makes the signed file for TestFlight in `build/store`, and stops when the build number inside isn't the one in `Store.xcconfig`. It uploads nothing. `tools/store.sh simulator` makes the same version for a simulator.
 - `tools/test.sh`: all tests at once, on the Mac.
-- `tools/shoot.sh <simulator> <folder> "name|arguments" ...`: pictures of any page. Arguments are listed in `Rehearsals.swift`. One at a time per folder: they share a marker file. `-demo` fills the "shots" closet, never the real one.
+- `tools/shoot.sh <simulator> <folder> "name|arguments" ...`: pictures of any page. Arguments are listed in `Rehearsals.swift`. One at a time per folder: they share a marker file. `-room 375x637` gives the adding pages the space of the smallest iPhone. `-demo` fills the "shots" closet, never the real one.
 - `tools/sheet.sh`: puts pictures side by side. `tools/icons.sh [name]`: draws the icons and sets one. `swift tools/names.swift docs/names.png`: the picture with the names.
 - On the Mac where little commons is made, simulators only through `../tools/sim` (take, keep, free, done), since several apps share them.
 
