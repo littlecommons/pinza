@@ -10,6 +10,7 @@ import SwiftUI
 ///   -section name   clothes, outfits, trips
 ///   -open name      piece, photo-piece, shelf, day, trip, washed, resting, gone, wears, data, help, privacy; -n which one
 ///   -sheet name     add, photos, edit, basket, outfit, new-outfit, trip, packing, leave, lend; -n which one
+///   -form name      with -sheet add, the editor with this to start from; -recipe "part=color;trait:choice", -area, -side and -part set it up
 ///   -photos a,b     files that arrive in the photos page as if they had been chosen
 ///   -import path    a file for the data page
 ///   -look dark      light or dark for this start only

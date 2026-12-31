@@ -39,6 +39,17 @@ case "cuts":
         for x in k.sleeves { add { $0.sleeve = x } }; for x in k.necks { add { $0.neck = x } }; for x in k.lengths { add { $0.length = x } }; for x in k.fits { add { $0.fit = x } }; for x in k.fronts { add { $0.front = x } }
     }
     sheet(all, args[2], columns: 10, cell: CGSize(width: 170, height: 210))
+case "forms", "list":
+    // Every starting point, or the hundred pieces of pieces.txt. A third word takes only some: a shelf, or a part of the name.
+    let only = args.count > 3 ? args[3] : ""
+    var all: [Piece] = []
+    if args[1] == "forms" { all = Form.all.filter { only.isEmpty || $0.kind.group.rawValue == only || $0.family.rawValue == only || $0.id.contains(only) }.map { Piece($0.design) } }
+    else { for (n, l) in try! String(contentsOfFile: "pieces.txt", encoding: .utf8).split(separator: "\n").filter({ !$0.hasPrefix("#") }).enumerated() {
+        let p = l.split(separator: "|").map { $0.trimmingCharacters(in: .whitespaces) }, w = p[1].split(separator: " ", maxSplits: 1); guard let f = Form.named(String(w[0])) else { print("no form", w[0]); continue }
+        var d = f.design; if w.count > 1 { let wrong = d.read(String(w[1])); if !wrong.isEmpty { print(p[0], wrong) } }
+        if only.isEmpty || only.split(separator: "+").contains(where: { p[0].contains($0) }) || only.split(separator: "-").compactMap({ Int($0) }).count == 2 && (Int(only.split(separator: "-")[0])!...Int(only.split(separator: "-")[1])!).contains(n) { all.append(Piece(d, name: p[0])) }
+    } }
+    sheet(all, args[2], columns: all.count <= 24 ? 5 : 8, cell: CGSize(width: 220, height: 270))
 case "patterns":
     var all: [Piece] = []
     for k in [Kind.tshirt, .shirt, .dress, .skirt, .knitwear, .scarf, .sneakers, .socks] { for p in k.patterns { all.append(Piece(k, colors: [.named("cream"), .named("rust")], pattern: p)) } }

@@ -54,6 +54,8 @@ public struct Piece: Item {
     public var pattern: Pattern
     /// The main color first, then what the pattern or the trim uses.
     public var colors: [Tint]
+    /// What was made in the editor since 1.0 (3). Without it, the drawing is the old one, exactly as it was.
+    public var design: Design?
     public var photo: Photo?
     /// The drawing is always there. This says which of the two hangs in the closet.
     public var showsPhoto = false
@@ -81,10 +83,10 @@ public struct Piece: Item {
     public var second: Tint { colors.count > 1 ? colors[1] : color.lightness > 55 ? .named("navy") : .named("cream") }
     public var copies: Int { max(count ?? 1, 1) }
     /// Its own name, or what it is: "navy jumper", "white striped t-shirt".
-    public var title: String { if let name, !name.isEmpty { name } else { [color.name, pattern.word, type.name].compactMap { $0 }.joined(separator: " ") } }
+    public var title: String { if let name, !name.isEmpty { name } else { [color.name, design.map { $0.paint.weave.word } ?? pattern.word, design?.name ?? type.name].compactMap { $0 }.joined(separator: " ") } }
     public var pictures: [UUID] { photo?.pictures ?? [] }
     /// Another kind, keeping what still makes sense.
-    public mutating func become(_ k: Kind) { type = k; cut = cut.fitted(to: k); if !k.patterns.contains(pattern) { pattern = .plain } }
+    public mutating func become(_ k: Kind) { guard k != type else { return }; type = k; design = nil; cut = cut.fitted(to: k); if !k.patterns.contains(pattern) { pattern = .plain } }
 }
 
 public struct Outfit: Item {

@@ -18,6 +18,12 @@ enum Painter {
         if sketches.count > 800 { sketches = [:] }
         let s = Garments.sketch(l); sketches[l] = s; return s
     }
+    /// A square of fabric, for choosing one.
+    static func cloth(_ p: Paint, side: CGFloat, pixels: CGFloat) -> UIImage {
+        let key = "\(p.hashValue) \(side) \(pixels)"; if let i = cloths[key] { return i }
+        let i = Garments.cloth(p, side: Int(side * pixels)).map { UIImage(cgImage: $0, scale: pixels, orientation: .up) } ?? UIImage(); if cloths.count > 300 { cloths = [:] }; cloths[key] = i; return i
+    }
+    private static var cloths: [String: UIImage] = [:]
     static func image(_ l: Look, scale: CGFloat, hung: Bool, pixels: CGFloat) -> UIImage {
         let key = Key(l, Int((scale * pixels * 50).rounded()), hung)
         if let b = cache.object(forKey: key) { return b }

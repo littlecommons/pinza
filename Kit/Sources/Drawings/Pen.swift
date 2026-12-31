@@ -12,6 +12,14 @@ public struct Layer: @unchecked Sendable {
     public var line: CGFloat?
     /// Only what falls inside this is painted.
     public var clip: CGPath?
+    /// What a touch on it means, in drawings from the editor.
+    public var part: Part?
+    /// Fine texture that would only be noise below so many pixels for each centimeter.
+    public var coarse: CGFloat = 0
+    /// Runs into this color along the way, for fabric that fades.
+    public var fade: (to: Tint, from: CGPoint, end: CGPoint)?
+    /// Belongs to a sleeve, which moves with the shoulder and its own end when somebody pulls.
+    var isArm = false
 }
 extension Layer {
     init(path: CGPath, tint: Tint, line: CGFloat) { self.init(path: path, tint: tint, alpha: 1, line: line, clip: nil) }
@@ -35,12 +43,16 @@ public struct Sketch: Sendable {
     /// Paints it in centimeters, wherever the context is.
     public func paint(in c: CGContext) {
         c.setLineCap(.round); c.setLineJoin(.round)
-        for l in layers {
+        let pixels = (c.ctm.a * c.ctm.a + c.ctm.b * c.ctm.b).squareRoot()
+        for l in layers where l.coarse <= pixels {
             c.saveGState()
             if let clip = l.clip { c.addPath(clip); c.clip() }
             let color = CGColor(srgbRed: l.tint.red, green: l.tint.green, blue: l.tint.blue, alpha: l.alpha)
             c.addPath(l.path)
-            if let w = l.line { c.setStrokeColor(color); c.setLineWidth(w); c.strokePath() } else { c.setFillColor(color); c.fillPath() }
+            if let f = l.fade {
+                let end = CGColor(srgbRed: f.to.red, green: f.to.green, blue: f.to.blue, alpha: l.alpha)
+                c.clip(); c.drawLinearGradient(CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB)!, colors: [color, end] as CFArray, locations: nil)!, start: f.from, end: f.end, options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+            } else if let w = l.line { c.setStrokeColor(color); c.setLineWidth(w); c.strokePath() } else { c.setFillColor(color); c.fillPath() }
             c.restoreGState()
         }
     }
@@ -65,7 +77,8 @@ func curve(_ text: String) -> CGPath {
 private func steps(_ text: String) -> [(Character, [CGFloat])] {
     var out: [(Character, [CGFloat])] = [], number = ""
     func end() { if let v = Double(number) { out[out.count - 1].1.append(v) }; number = "" }
-    for ch in text { if ch.isLetter { if !out.isEmpty { end() }; out.append((ch, [])) } else if ch == " " || ch == "," { end() } else { number.append(ch) } }
+    // The e belongs to a number that is nearly nothing, like 5e-16.
+    for ch in text { if ch.isLetter, ch != "e" { if !out.isEmpty { end() }; out.append((ch, [])) } else if ch == " " || ch == "," { end() } else { number.append(ch) } }
     if !out.isEmpty { end() }
     return out
 }
@@ -80,8 +93,9 @@ extension CGPath {
 }
 
 /// Half an outline, from the middle at the top to the middle at the bottom, drawn on the right and mirrored.
-func both(_ right: String) -> CGPath {
-    let half = steps(right)
+func both(_ right: String, left: String? = nil) -> CGPath {
+    // The left side may have an outline of its own, also written as if it were on the right.
+    let half = steps(left ?? right)
     let p = curve(right).mutableCopy()!
     // Back up along the left side, every step reversed.
     var points: [[CGPoint]] = [], now = CGPoint.zero
@@ -96,7 +110,7 @@ func both(_ right: String) -> CGPath {
         }
     }
     func m(_ q: CGPoint) -> CGPoint { CGPoint(x: -q.x, y: q.y) }
-    if now.x != 0 { p.addLine(to: m(now)) }
+    if now.x != 0 || left != nil { p.addLine(to: m(now)) }
     for s in points.reversed() {
         switch s.count { case 2: p.addLine(to: m(s[0])); case 3: p.addQuadCurve(to: m(s[0]), control: m(s[1])); default: p.addCurve(to: m(s[0]), control1: m(s[2]), control2: m(s[1])) }
     }
@@ -192,7 +206,8 @@ struct Pen {
     }
 
     var sketch: Sketch { sketch(hook: nil) }
-    func sketch(hook: CGPoint?) -> Sketch {
+    func sketch(hook: CGPoint?) -> Sketch { Self.sketch(layers, hook: hook) }
+    static func sketch(_ layers: [Layer], hook: CGPoint?) -> Sketch {
         var b = CGRect.null
         for l in layers { let own = l.path.boundingBox.insetBy(dx: -(l.line ?? 0) / 2, dy: -(l.line ?? 0) / 2); b = b.union(l.clip.map { own.intersection($0.boundingBox) } ?? own) }
         return Sketch(layers: layers, box: b.insetBy(dx: -Pen.width / 2, dy: -Pen.width / 2), hook: hook)

@@ -5,12 +5,15 @@ import Model
 /// What a drawing depends on, and nothing else, so that it can be kept and used again.
 public struct Look: Hashable, Sendable {
     public var type: Kind, cut: Cut, pattern: Pattern, main: Tint, second: Tint
-    public init(_ p: Piece) { type = p.type; cut = p.cut.fitted(to: p.type); pattern = p.pattern; main = p.color; second = p.second }
+    /// Made in the editor. It says everything, and the rest only the nearest old drawing.
+    public var design: Design?
+    public init(_ p: Piece) { design = p.design; type = p.type; cut = p.cut.fitted(to: p.type); pattern = p.pattern; main = p.color; second = p.second }
 }
 
 public enum Garments {
     /// The piece alone, without a hanger.
     public static func sketch(_ l: Look) -> Sketch {
+        if let d = l.design { return sketch(d, hangs: l.type.group.hangs) }
         var p = Pen(main: l.main, second: l.second, pattern: l.pattern)
         if !l.type.group.hangs { p.fine = 0.62 }
         if l.type == .dress { p.meets = 41 }
@@ -25,6 +28,24 @@ public enum Garments {
         return p.sketch(hook: l.type.group.hangs ? CGPoint(x: 0, y: hookTop) : nil)
     }
     public static func sketch(_ p: Piece) -> Sketch { sketch(Look(p)) }
+    public static func sketch(_ d: Design, hangs: Bool) -> Sketch {
+        var t = Tailor(d)
+        switch d.family {
+        case .upper, .dress, .overall: t.upper(); case .trousers, .skirt: t.lower(); case .drape: t.drape()
+        case .shoe: t.shoes(); case .bag: t.bag(); case .hat: t.hat(); case .scarf: t.scarf(); case .glove: t.glove(); case .belt: t.belts(); case .tie: t.ties()
+        case .glasses: t.eyewear(); case .jewelry: t.jewelry(); case .watch: t.watch(); case .sock: t.sock(); case .brief: t.brief(); case .bra: t.bra(); case .fold: t.folded()
+        }
+        // Pairs were pulled before there were two of them.
+        if ![.shoe, .glove, .sock].contains(d.family) { t.layers = t.warped(t.layers) }
+        return Pen.sketch(t.layers, hook: hangs ? CGPoint(x: 0, y: hookTop) : nil)
+    }
+
+    /// A square of 24 centimeters of a fabric.
+    public static func cloth(_ p: Paint, side: Int) -> CGImage? {
+        var t = Tailor(Design(form: "tshirt")); t.cloth(CGPath(rect: CGRect(x: -16, y: -16, width: 32, height: 32), transform: nil), .body, folds: false, edge: false, paint: p)
+        guard let c = CGContext(data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        let k = CGFloat(side) / 24; c.translateBy(x: CGFloat(side) / 2, y: CGFloat(side) / 2); c.scaleBy(x: k, y: -k); Sketch(layers: t.layers, box: .zero).paint(in: c); return c.makeImage()
+    }
 
     /// Where the top of a hook is, above the shoulders or the waist.
     static let hookTop: CGFloat = -16

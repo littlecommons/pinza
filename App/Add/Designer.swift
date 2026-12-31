@@ -1,81 +1,6 @@
 import Model
 import SwiftUI
 
-/// Everything that changes how a drawing looks. Only what makes sense for the kind is offered.
-struct Designer: View {
-    @Binding var piece: Piece
-    /// Goes up with every piece that was hung up. A new piece takes what's usual for its kind, except for what was chosen since.
-    var round: Int?
-    @State private var chose = (color: false, look: false)
-    /// A color was chosen for the pattern rather than the fabric.
-    @State private var paintsSecond = false
-    @State private var shelf: Shelf?
-    @ScaledMetric(relativeTo: .caption) private var tile = 84.0
-    var body: some View {
-        VStack(alignment: .leading, spacing: 22) {
-            kinds
-            colors
-            let k = piece.type
-            if k.patterns.count > 1 { ChipChoice(name: "pattern", selection: Binding(get: { piece.pattern }, set: { p in piece.pattern = p ?? .plain; if piece.pattern == .plain { paintsSecond = false } }), options: k.patterns.map { ($0, $0.name) }, isOptional: false) }
-            if k.sleeves.count > 1 { ChipChoice(name: "sleeves", selection: $piece.cut.sleeve, options: k.sleeves.map { ($0, $0.name.replacingOccurrences(of: " sleeves", with: "")) }, isOptional: false) }
-            if k.necks.count > 1 { ChipChoice(name: "neck", selection: $piece.cut.neck, options: k.necks.map { ($0, $0.name) }, isOptional: false) }
-            if k.lengths.count > 1 { ChipChoice(name: "length", selection: $piece.cut.length, options: k.lengths.sorted { order($0) < order($1) }.map { ($0, $0.name(for: k)) }, isOptional: false) }
-            if k.fits.count > 1 { ChipChoice(name: "cut", selection: $piece.cut.fit, options: k.fits.map { ($0, $0.name) }, isOptional: false) }
-            if k.fronts.count > 1 { ChipChoice(name: "front", selection: $piece.cut.front, options: k.fronts.map { ($0, $0.name) }, isOptional: false) }
-        }
-    }
-    private func become(_ k: Kind) {
-        let hadUsual = piece.colors == [piece.type.usualColor]
-        piece.become(k)
-        if hadUsual || round != nil && !chose.color { piece.colors = [k.usualColor] }
-        if round != nil, !chose.look { piece.cut = k.usualCut; piece.pattern = .plain }
-    }
-    private func order(_ l: Length) -> Int { Length.allCases.firstIndex(of: l)! }
-
-    private var kinds: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            ScrollView(.horizontal) {
-                HStack(spacing: 8) { ForEach(Shelf.allCases, id: \.self) { s in let on = s == (shelf ?? piece.type.group); Button(s.name) { withAnimation(.snappy) { shelf = s } }.buttonStyle(ChipButton(isOn: on)).accessibilityAddTraits(on ? .isSelected : []) } }.padding(.horizontal, Theme.edge)
-            }
-            .scrollIndicators(.hidden).padding(.horizontal, -Theme.edge)
-            ScrollView(.horizontal) {
-                HStack(spacing: 8) {
-                    ForEach(Kind.allCases.filter { $0.group == shelf ?? piece.type.group }) { k in
-                        let on = k == piece.type
-                        Button { withAnimation(.snappy) { become(k) } } label: {
-                            VStack(spacing: 6) { FittedPiece(piece: Piece(k, colors: on ? piece.colors : nil)).frame(width: 62, height: 62); Text(k.name).font(.caption).lineLimit(1).minimumScaleFactor(0.8) }
-                                .padding(8).frame(width: min(tile, 160)).background(.field, in: .rect(cornerRadius: 16)).overlay { if on { RoundedRectangle(cornerRadius: 16).strokeBorder(Theme.accent, lineWidth: 2.5) } }.contentShape(.rect)
-                        }
-                        .buttonStyle(.plain).accessibilityLabel(k.name).accessibilityAddTraits(on ? .isSelected : [])
-                    }
-                }
-                .padding(.horizontal, Theme.edge)
-            }
-            .scrollIndicators(.hidden).padding(.horizontal, -Theme.edge)
-        }
-        .onChange(of: piece.type) { shelf = nil }
-        .onChange(of: piece.cut) { old, new in if new != piece.type.usualCut { chose.look = true } }
-        .onChange(of: piece.pattern) { if piece.pattern != .plain { chose.look = true } }
-        .onChange(of: round) { chose = (false, false) }
-    }
-
-    private var colors: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            let two = piece.pattern != .plain && piece.pattern != .knit || [.hat, .watch, .jewelry].contains(piece.type), second = two && paintsSecond
-            HStack {
-                Text(second ? piece.second.name : piece.color.name).font(.subheadline).foregroundStyle(.quiet).contentTransition(.opacity)
-                Spacer()
-                if two { Picker("which color", selection: $paintsSecond) { Text("main").tag(false); Text("second").tag(true) }.pickerStyle(.segmented).fixedSize() }
-            }
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 38, maximum: 48), spacing: 2)], spacing: 0) {
-                ForEach(Tint.palette) { s in let on = (second ? piece.second : piece.color) == s.tint; Button { paint(s.tint, second) } label: { ColorDot(tint: s.tint, isOn: on, size: 28).frame(width: 38) }.buttonStyle(.plain).accessibilityLabel(s.name).accessibilityAddTraits(on ? .isSelected : []) }
-                ColorPicker("another color", selection: Binding(get: { Color(second ? piece.second : piece.color) }, set: { paint(Tint($0), second) }), supportsOpacity: false).labelsHidden().frame(width: 38, height: 44)
-            }
-        }
-    }
-    private func paint(_ t: Tint, _ second: Bool) { chose.color = true; withAnimation(.snappy) { if second { piece.colors = [piece.color, t] } else if piece.colors.count > 1 { piece.colors[0] = t } else { piece.colors = [t] } } }
-}
-
 /// The piece as it will hang, large and live.
 struct Stage: View {
     let piece: Piece
@@ -97,51 +22,35 @@ struct Stage: View {
     }
 }
 
-/// Fills a closet piece by piece: choose, look, hang it up, and go on with the next one.
+/// Fills a closet piece by piece: choose something to start from, change what's different, hang it up, and go on.
 struct AddScreen: View {
     @Environment(Library.self) private var library
     @Environment(Navigator.self) private var navigator
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.verticalSizeClass) private var tall
-    @State private var piece = Piece(.tshirt)
+    @State private var bench: Workbench?
     @State private var hung: [UUID] = []
-    @State private var lift = false
-    @State private var room: CGFloat = 700
+    @State private var isLeaving = false
 
     var body: some View {
         NavigationStack {
-            let layout = tall == .compact ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
-            layout {
-                Stage(piece: piece, height: tall == .compact ? 240 : min(max(room * 0.36, 150), 250)).offset(y: lift ? -40 : 0).opacity(lift ? 0 : 1).background(.field)
-                    .overlay(alignment: .bottomLeading) { if !hung.isEmpty { done } }
-                ScrollView { Designer(piece: $piece, round: hung.count).column(1060).padding(.vertical, 18) }
-            }
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { room = $0 }
-            .page().navigationTitle(hung.isEmpty ? "a new piece" : "\(Say.count(hung.count, "piece")) hung up").navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { if hung.isEmpty { Button("cancel", systemImage: "xmark") { dismiss() } } else { Button("done") { dismiss() } } }
-                ToolbarItem(placement: .primaryAction) { Button("photos", systemImage: "camera") { navigator.cover = .photos } }
-            }
-            .safeAreaInset(edge: .bottom) { Button("hang it up", action: hang).buttonStyle(BigButton()).column(1060).padding(.vertical, 10).background(.paper) }
+            Starts(hung: hung) { d in bench = Workbench(d) }
+                .navigationTitle(hung.isEmpty ? "a new piece" : "\(Say.count(hung.count, "piece")) hung up").navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { if hung.isEmpty { Button("cancel", systemImage: "xmark") { dismiss() } } else { Button("done") { dismiss() } } }
+                    ToolbarItem(placement: .primaryAction) { Button("photos", systemImage: "camera") { navigator.cover = .photos } }
+                }
+                .navigationDestination(item: $bench) { b in
+                    Editor(bench: b).navigationTitle(b.design.name).navigationBarTitleDisplayMode(.inline)
+                        .safeAreaInset(edge: .bottom) { Button("hang it up") { hang(b) }.buttonStyle(BigButton()).column(1060).padding(.vertical, 8).background(.paper) }
+                        .navigationBarBackButtonHidden(b.isTouched).toolbar { if b.isTouched { ToolbarItem(placement: .topBarLeading) { Button("back", systemImage: "chevron.backward") { isLeaving = true } } } }
+                        .confirmationDialog("leave it without hanging it up?", isPresented: $isLeaving, titleVisibility: .visible) { Button("don't keep it", role: .destructive) { bench = nil }; Button("hang it up") { hang(b) } }
+                }
         }
-        .tint(.ink).interactiveDismissDisabled(false).sensoryFeedback(.impact(weight: .light), trigger: hung.count)
+        .tint(.ink).interactiveDismissDisabled(bench?.isTouched ?? false).sensoryFeedback(.impact(weight: .light), trigger: hung.count)
+        .onAppear { if let f = Rehearsals.value("-form").flatMap(Form.named) { var d = f.design; if let r = Rehearsals.value("-recipe") { _ = d.read(r.replacingOccurrences(of: ";", with: " ")) }; let b = Workbench(d); if let a = Rehearsals.value("-area") { b.area = a }; if let s = Rehearsals.value("-side").flatMap(Workbench.Side.init) { b.side = s }; if let p = Rehearsals.value("-part").flatMap(Part.init) { b.touch(p) }; bench = b } }
     }
-
-    /// What was hung up just now. A touch opens it for more.
-    private var done: some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: 6) { ForEach(hung.reversed(), id: \.self) { id in if let p = library.closet.piece(id) { FittedPiece(piece: p).padding(4).frame(width: 40, height: 40).background(.deep, in: .rect(cornerRadius: 10)).transition(.scale) } } }.padding(10)
-        }
-        .scrollIndicators(.hidden).accessibilityHidden(true)
-    }
-
-    private func hang() {
-        var p = piece; p.created = .now
-        library.save([p]); withAnimation(.snappy) { hung.append(p.id) }
-        withAnimation(.easeIn(duration: 0.16)) { lift = true } completion: {
-            // The next one starts like this one: people often have several of a kind.
-            piece = Piece(piece.type, colors: piece.colors, cut: piece.cut, pattern: piece.pattern); withAnimation(.snappy) { lift = false }
-        }
+    private func hang(_ b: Workbench) {
+        let p = Piece(b.design); library.save([p]); withAnimation(.snappy) { hung.append(p.id) }; bench = nil
     }
 }
 
@@ -155,6 +64,7 @@ struct PieceEditor: View {
     @State private var isLeaving = false
     @State private var start: Piece?
     @State private var trouble = false
+    @State private var bench: Workbench?
     @Environment(Library.self) private var library
     @Environment(\.dismiss) private var dismiss
 
@@ -164,7 +74,7 @@ struct PieceEditor: View {
                 VStack(alignment: .leading, spacing: 30) {
                     Stage(piece: piece, fresh: fresh).padding(.horizontal, -Theme.edge)
                     look
-                    if !piece.showsPhoto { Designer(piece: $piece) } else { photoKind }
+                    if piece.showsPhoto { photoKind }
                     details
                     washing
                     DisclosureGroup(isExpanded: $showsCare) { CareEditor(care: $piece.care).padding(.top, 14) } label: { HStack { Text("care label").font(.serif(.title3)); Spacer(); if !showsCare { ForEach(piece.care.signs.prefix(4), id: \.self) { CareSign(sign: $0, size: 24) } } } }.tint(.quiet)
@@ -176,6 +86,10 @@ struct PieceEditor: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("cancel", systemImage: "xmark") { if piece == start { dismiss() } else { isLeaving = true } } }
                 ToolbarItem(placement: .confirmationAction) { Button("save", action: save).disabled(isWorking) }
+            }
+            .navigationDestination(item: $bench) { b in
+                // What is changed there is kept at once in here, and in the closet with everything else.
+                Editor(bench: b, changesKind: true).navigationTitle(b.design.name).navigationBarTitleDisplayMode(.inline).onChange(of: b.design) { piece.draw(b.design) }
             }
             .confirmationDialog("leave without saving?", isPresented: $isLeaving, titleVisibility: .visible) { Button("don't save", role: .destructive) { dismiss() }; Button("save", action: save) }
         }
@@ -199,6 +113,7 @@ struct PieceEditor: View {
                     Button("remove the photo") { withAnimation { piece.photo = nil; piece.showsPhoto = false } }.buttonStyle(ChipButton())
                 }
             } else { FlowRow { PhotoButtons(label: "photo", limit: 1, isWorking: $isWorking, take: take) } }
+            if !piece.showsPhoto { Button { bench = Workbench(Design(from: piece)) } label: { Label("change the drawing", systemImage: "pencil.and.scribble") }.buttonStyle(BigButton(isQuiet: true)) }
             if trouble { Text("that picture couldn't be read.").foregroundStyle(.alert) }
         }
     }

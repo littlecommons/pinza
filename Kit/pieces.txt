@@ -1,0 +1,105 @@
+# A hundred pieces from ordinary closets. It is the wish list for the editor and its test: every line must be possible with choices alone.
+# name | how it is made: a form, then trait:option, +extra, part=color/fabric/pattern(colors)*size@angle, !print | in version 1.0 (2): yes, partly or no, and what was missing
+plain white t-shirt | tshirt body=white | yes
+striped long-sleeved tee | tshirt sleeve:long body=cream//stripes(navy) | yes
+oversized band t-shirt | tshirt fit:oversized body=black !text(LOUD) | no: fit, print
+football shirt with a number | football body=red sleeves=white collar=white !text(10) | no: number, colors for parts
+basketball jersey | jersey body=blue !text(23) | no: wide straps with trim, number
+baseball raglan tee | tshirt shoulders:raglan sleeve:three body=white sleeves=navy collar=navy | no: raglan, sleeve color
+ribbed tank top | tank body=white/ribbed | partly: no ribbing
+lace-trimmed camisole | camisole body=blush/satin +lace | partly: no lace, no satin
+one-shoulder top | top shoulders:one body=black | no: one shoulder
+off-shoulder top with puffed sleeves | top shoulders:off sleeve:short arm:puff body=white | no: off-shoulder, sleeve shape
+strapless tube top | top shoulders:strapless neck:boat body=red | no: strapless
+halter top | top shoulders:halter neck:v body=teal | no: halter
+crop top with a sweetheart neck | top length:crop neck:sweetheart shoulders:thin body=pink | partly: no sweetheart neck
+wrap blouse | blouse neck:wrap closing:tie body=plum//flowers(cream) | no: wrap
+blouse with a bow | blouse collar:bow body=cream/satin | no: bow
+ruffled blouse with balloon sleeves | blouse arm:balloon +ruffles body=white | no: ruffles, sleeve shape
+white oxford shirt | shirt body=white +chest | yes
+denim shirt | shirt body=denim/denim +chest2 +snaps | partly: no denim, one pocket
+hawaiian shirt | shirt collar:camp sleeve:short hem:straight body=teal//tropical(cream,orange) | no: open collar, large flowers
+flannel shirt | shirt body=red/fleece/tartan(black) fit:loose +chest2 | partly: simple checks only
+polo with contrast collar | polo body=navy collar=white cuffs=white | partly: one color
+henley | henley body=sage | no: short row of buttons
+fair isle jumper | jumper body=cream/knit/nordic(red,forest) | no: nordic pattern
+cable knit turtleneck | jumper neck:high body=cream/cable | yes
+argyle knitted vest | slipover body=camel/knit/argyle(navy,cream) | no: knitted vest, argyle
+oversized zip hoodie | hoodie closing:zip fit:oversized body=sage lining=cream | no: hood and zip exclude each other
+cropped sweatshirt | sweatshirt length:crop body=lilac | yes
+half-zip fleece | fleece body=cream/teddy collar=brown pockets=brown +chest | no: half zip, fleece, second color
+velvet bodysuit | bodysuit sleeve:long body=burgundy/velvet | no: bodysuit, velvet
+corset top | corset body=black/satin | no: lacing, shape
+long open cardigan | cardigan closing:open length:knee body=grey/knit | partly: never open
+chunky button cardigan | cardigan body=mustard/cable closing:buttons +patch | partly: no pockets
+black blazer | blazer body=black | yes
+double-breasted peak lapel blazer | blazer closing:double collar:peak body=navy closing=gold | partly: no peak lapels, no gold buttons
+suit | suit body=charcoal//pinstripes(silver) | no: two parts in one
+tuxedo | suit collar:shawl body=black collar=black/satin | no
+tweed jacket with elbow patches | blazer body=olive/tweed +elbows +flap elbows=brown | no: tweed, patches
+puffer vest | puffer sleeve:none body=orange/puffer | partly: only this vest
+puffer jacket with a fur hood | puffer hood:fur body=olive/puffer | no: quilted sleeves, fur
+bomber jacket | bomber body=olive/satin lining=orange | partly: no lining color
+varsity jacket | varsity body=navy sleeves=cream/leather !text(M) | no: sleeve color, letter
+leather biker jacket | biker body=black/leather | no: crossed zip, leather
+denim jacket | trucker body=denim/denim | yes
+suede fringe jacket | trucker body=camel/suede +fringe closing:snaps | no: fringe, suede
+yellow raincoat | raincoat body=mustard | yes
+trench coat with a belt | trench body=beige | no: belt, shoulder straps, storm flap
+camel wool coat | overcoat body=camel | yes
+parka with a fur hood | parka body=forest hood:fur | partly: no fur, no cord
+teddy coat | overcoat closing:open body=sand/teddy | no: teddy
+duffle coat | duffle body=navy | yes
+cape | cape body=burgundy/wool | no: cape
+poncho | poncho body=rust/knit/aztec(cream,teal) +fringe | no: poncho
+blue jeans | jeans body=denim/denim | yes
+ripped skinny jeans | jeans leg:skinny +rips body=light_blue/denim | partly: no rips
+high-waisted wide jeans | jeans leg:wide top:high body=navy/denim | partly: no high waist
+bootcut cords | trousers leg:flared body=rust/corduroy | partly: no corduroy
+cargo trousers | cargo body=olive | no: leg pockets
+pleated suit trousers | trousers leg:wide +pleats body=grey | partly: no pleats
+chinos with turned hems | chinos ends:turned body=beige | no: turned hems
+joggers with a side stripe | joggers +sidestripe body=black trim=white | no: side stripe
+leather trousers | trousers leg:slim body=black/leather | partly: no leather
+leggings | leggings body=plum | yes
+harem trousers | harem body=teal | no: shape
+denim shorts with frayed hem | shorts ends:frayed body=light_blue/denim | no: frayed
+cycling shorts | leggings length:knee body=black | no: tight and short
+swim shorts | swimshorts body=blue//palms(cream) | partly: no drawstring, no palms
+dungarees | dungarees body=denim/denim | no: bib
+pencil skirt | skirt skirt:pencil body=black | yes
+pleated midi skirt | skirt skirt:pleated length:midi body=sage/satin | yes
+tiered boho skirt | skirt skirt:tiered length:maxi body=white +lace | no: tiers
+tartan kilt | kilt body=red//tartan(forest,navy) | no: overlap, tartan
+tulle skirt | skirt skirt:tutu body=blush/sheer | no: tulle
+denim mini skirt with buttons | skirt skirt:aline length:mini closing:buttons body=denim/denim | no: buttons, denim
+wrap dress | wrapdress body=green//dots(cream) | no: wrap
+little black dress | dress skirt:pencil shoulders:wide body=black | yes
+floral summer dress | dress shoulders:thin skirt:full body=cream//flowers(red,green) | yes
+sequin evening gown | gown body=gold/sequins skirt:mermaid | no: mermaid, sequins
+wedding dress | gown skirt:full shoulders:off body=white/satin sleeve:long sleeves=white/lace length:maxi | no: lace, off-shoulder
+shirt dress with a belt | shirtdress body=light_blue belt:leather belt=brown | no: collar and belt on a dress
+jumpsuit | jumpsuit body=forest belt:tie | partly: always a tie belt
+romper | jumpsuit length:short sleeve:short body=terracotta//leaves(cream) | no: short
+kimono | kimono body=navy//waves(cream) belt=red | no: sleeves, sash
+sari | sari body=fuchsia/silk trim=gold | no: draped
+kurta | kurta body=mustard | no: short row of buttons, side slits
+salwar kameez | salwar body=teal under=cream | no: two parts in one
+cheongsam | cheongsam body=red/satin//flowers(gold) trim=gold | no: collar, side closing
+abaya | abaya body=black trim=gold | no: open and long
+dirndl | dirndl body=forest apron=blush | no: apron, lacing
+hanbok | hanbok body=blush under=blue | no
+hijab | hijab body=lilac | no
+high-tops | hightops body=red laces=white | no: high sneakers
+white leather sneakers with a green heel | sneakers body=white counter=green | no: colors for parts
+chelsea boots | chelsea body=brown/leather | yes
+knee-high boots with a block heel | tallboots heel:block body=black/leather | partly: no heel
+lace-up hiking boots | hiking body=camel/suede laces=red | no: laces, thick sole
+strappy high-heeled sandals | heels cover:straps fasten:ankle body=gold | no: straps with a heel
+ballet flats | ballet body=blush | no
+flip-flops | flipflops body=teal | no
+canvas tote | tote body=cream/canvas !heart | no: tote, print
+quilted bag with a chain | shoulderbag body=black/quilt handle:chain metal=gold | no: chain, quilting
+wide-brimmed straw hat | sunhat body=sand/straw band=black | partly: no straw
+bucket hat | buckethat body=green | no
+hoop earrings | earrings body=gold | no: only a necklace
