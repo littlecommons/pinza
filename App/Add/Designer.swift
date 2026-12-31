@@ -29,7 +29,6 @@ struct AddScreen: View {
     @Environment(\.dismiss) private var dismiss
     @State private var bench: Workbench?
     @State private var hung: [UUID] = []
-    @State private var isLeaving = false
 
     var body: some View {
         NavigationStack {
@@ -39,18 +38,34 @@ struct AddScreen: View {
                     ToolbarItem(placement: .cancellationAction) { if hung.isEmpty { Button("cancel", systemImage: "xmark") { dismiss() } } else { Button("done") { dismiss() } } }
                     ToolbarItem(placement: .primaryAction) { Button("photos", systemImage: "camera") { navigator.cover = .photos } }
                 }
-                .navigationDestination(item: $bench) { b in
-                    Editor(bench: b).navigationTitle(b.design.name).navigationBarTitleDisplayMode(.inline)
-                        .safeAreaInset(edge: .bottom) { Button("hang it up") { hang(b) }.buttonStyle(BigButton()).column(1060).padding(.vertical, 8).background(.paper) }
-                        .navigationBarBackButtonHidden(b.isTouched).toolbar { if b.isTouched { ToolbarItem(placement: .topBarLeading) { Button("back", systemImage: "chevron.backward") { isLeaving = true } } } }
-                        .confirmationDialog("leave it without hanging it up?", isPresented: $isLeaving, titleVisibility: .visible) { Button("don't keep it", role: .destructive) { bench = nil }; Button("hang it up") { hang(b) } }
-                }
+                .navigationDestination(item: $bench) { b in NewPiece(bench: b) { hang(b) } leave: { bench = nil } }
         }
-        .tint(.ink).interactiveDismissDisabled(bench?.isTouched ?? false).sensoryFeedback(.impact(weight: .light), trigger: hung.count)
+        .tint(.ink).sensoryFeedback(.impact(weight: .light), trigger: hung.count)
         .onAppear { if let f = Rehearsals.value("-form").flatMap(Form.named) { var d = f.design; if let r = Rehearsals.value("-recipe") { _ = d.read(r.replacingOccurrences(of: ";", with: " ")) }; let b = Workbench(d); if let a = Rehearsals.value("-area") { b.area = a }; if let s = Rehearsals.value("-side").flatMap(Workbench.Side.init) { b.side = s }; if let p = Rehearsals.value("-part").flatMap(Part.init) { b.touch(p) }; bench = b } }
     }
     private func hang(_ b: Workbench) {
         let p = Piece(b.design); library.save([p]); withAnimation(.snappy) { hung.append(p.id) }; bench = nil
+    }
+}
+
+/// The editor for something that is in the closet already.
+private struct ChangedPiece: View {
+    let bench: Workbench
+    let keep: (Design) -> Void
+    var body: some View { Editor(bench: bench, changesKind: true).navigationTitle(bench.design.name).navigationBarTitleDisplayMode(.inline).onChange(of: bench.design) { keep(bench.design) } }
+}
+
+/// The editor while something new is made.
+private struct NewPiece: View {
+    let bench: Workbench
+    let hang: () -> Void, leave: () -> Void
+    @State private var isLeaving = false
+    var body: some View {
+        Editor(bench: bench).navigationTitle(bench.design.name).navigationBarTitleDisplayMode(.inline)
+            .safeAreaInset(edge: .bottom) { if !bench.types { Button("hang it up", action: hang).buttonStyle(BigButton()).column(1060).padding(.vertical, 8).background(.paper) } }
+            .navigationBarBackButtonHidden(bench.isTouched).toolbar { if bench.isTouched { ToolbarItem(placement: .topBarLeading) { Button("back", systemImage: "chevron.backward") { isLeaving = true } } } }
+            .confirmationDialog("leave it without hanging it up?", isPresented: $isLeaving, titleVisibility: .visible) { Button("don't keep it", role: .destructive, action: leave); Button("hang it up", action: hang) }
+            .interactiveDismissDisabled(bench.isTouched)
     }
 }
 
@@ -89,7 +104,7 @@ struct PieceEditor: View {
             }
             .navigationDestination(item: $bench) { b in
                 // What is changed there is kept at once in here, and in the closet with everything else.
-                Editor(bench: b, changesKind: true).navigationTitle(b.design.name).navigationBarTitleDisplayMode(.inline).onChange(of: b.design) { piece.draw(b.design) }
+                ChangedPiece(bench: b) { piece.draw($0) }
             }
             .confirmationDialog("leave without saving?", isPresented: $isLeaving, titleVisibility: .visible) { Button("don't save", role: .destructive) { dismiss() }; Button("save", action: save) }
         }

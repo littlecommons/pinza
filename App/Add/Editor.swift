@@ -8,31 +8,30 @@ struct Editor: View {
     /// Offers to make something else of it. While adding, going back does that.
     var changesKind = false
     @Environment(\.verticalSizeClass) private var tall
-    @Environment(\.horizontalSizeClass) private var wide
     @Environment(\.dynamicTypeSize) private var type
-    @State private var room: CGFloat = 700
+    @State private var room = CGSize(width: 390, height: 700)
     @State private var picksKind = false
 
     var body: some View {
-        let beside = tall == .compact || wide == .regular && room > 500
+        let beside = tall == .compact || room.width > 600
         let layout = beside ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
         layout {
-            Easel(bench: bench).frame(height: beside ? nil : min(max(room * (type.isAccessibilitySize ? 0.34 : 0.45), 170), 420)).frame(maxHeight: beside ? .infinity : nil)
+            Easel(bench: bench).frame(height: beside ? nil : min(max(room.height * (type.isAccessibilitySize ? 0.34 : 0.45), 170), 420)).frame(maxHeight: beside ? .infinity : nil)
                 .overlay(alignment: .bottomLeading) { stepButton("undo", "arrow.uturn.backward", bench.canUndo) { bench.undo() } }
                 .overlay(alignment: .bottomTrailing) { stepButton("redo", "arrow.uturn.forward", bench.canRedo) { bench.redo() } }
             VStack(spacing: 0) {
                 areas
-                ScrollView { content.padding(.horizontal, Theme.edge).padding(.top, 14).padding(.bottom, 24).frame(maxWidth: .infinity, alignment: .leading) }.id(bench.area).scrollDismissesKeyboard(.interactively)
+                ScrollView { content.padding(.horizontal, Theme.edge).padding(.top, 14).padding(.bottom, 24).frame(maxWidth: .infinity, alignment: .leading) }.id(bench.area).scrollDismissesKeyboard(.interactively).scrollEdgeEffectHidden(true, for: .top).environment(\.isRoomy, beside && room.height > 760)
             }
-            .frame(maxWidth: beside ? 460 : .infinity)
+            .frame(maxWidth: beside ? min(room.width * 0.55, 460) : .infinity)
         }
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { room = $0 }
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { room = $0 }
         .page().sensoryFeedback(.selection, trigger: bench.touches)
         .toolbar { if changesKind { ToolbarItem(placement: .topBarTrailing) { Button("something else") { picksKind = true } } } }
         .sheet(isPresented: $picksKind) { NavigationStack { Starts { d in bench.start(d); picksKind = false }.navigationTitle("what is it?").navigationBarTitleDisplayMode(.inline).toolbar { ToolbarItem(placement: .cancellationAction) { Button("cancel", systemImage: "xmark") { picksKind = false } } } }.tint(.ink) }
     }
     private func stepButton(_ name: String, _ icon: String, _ on: Bool, _ act: @escaping () -> Void) -> some View {
-        Button(name, systemImage: icon) { withAnimation(.snappy) { act() } }.labelStyle(.iconOnly).font(.body.weight(.semibold)).foregroundStyle(.fieldQuiet).frame(width: 48, height: 48).contentShape(.rect).buttonStyle(.plain).opacity(on ? 1 : 0.3).disabled(!on)
+        Button(name, systemImage: icon) { withAnimation(.snappy) { act() } }.labelStyle(.iconOnly).font(.body.weight(.semibold)).foregroundStyle(.fieldQuiet).frame(width: 48, height: 48).contentShape(.rect).buttonStyle(.plain).dynamicTypeSize(...DynamicTypeSize.accessibility1).opacity(on ? 1 : 0.3).disabled(!on)
     }
 
     private var areas: some View {
@@ -41,7 +40,7 @@ struct Editor: View {
                 HStack(spacing: 8) { ForEach(bench.areas, id: \.id) { a in let on = bench.area == a.id
                     Button(a.name) { withAnimation(.snappy) { bench.area = a.id; if bench.now != nil { bench.touches += 1 } } }.buttonStyle(ChipButton(isOn: on)).accessibilityAddTraits(on ? .isSelected : []).id(a.id) } }.padding(.horizontal, Theme.edge).padding(.vertical, 10)
             }
-            .scrollIndicators(.hidden).onChange(of: bench.area, initial: true) { withAnimation { r.scrollTo(bench.area, anchor: .center) } }
+            .scrollIndicators(.hidden).scrollEdgeEffectHidden(true, for: .top).onChange(of: bench.area, initial: true) { withAnimation { r.scrollTo(bench.area, anchor: .center) } }
         }
         .overlay(alignment: .bottom) { Hair() }
     }
@@ -59,19 +58,24 @@ struct Editor: View {
     }
 }
 
+/// Whether there is space to show every choice at once, as on an iPad.
+extension EnvironmentValues { @Entry fileprivate var isRoomy = false }
+
 /// A row of small drawings that goes past the edges.
 private struct Row<Content: View>: View {
     let name: String
     /// What is chosen, so that it's in sight.
     var chosen: String?
     @ViewBuilder let content: Content
+    @Environment(\.isRoomy) private var isRoomy
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(name).font(.subheadline).foregroundStyle(.quiet).accessibilityHidden(true)
-            ScrollViewReader { r in
+            if isRoomy { LazyVGrid(columns: [GridItem(.adaptive(minimum: 76, maximum: 150), spacing: 8)], alignment: .leading, spacing: 8) { content } }
+            else { ScrollViewReader { r in
                 ScrollView(.horizontal) { LazyHStack(spacing: 8) { content }.padding(.horizontal, Theme.edge) }.scrollIndicators(.hidden).padding(.horizontal, -Theme.edge).fixedSize(horizontal: false, vertical: true)
                     .onAppear { if let chosen { r.scrollTo(chosen, anchor: .center) } }
-            }
+            } }
         }
         .accessibilityElement(children: .contain).accessibilityLabel(name)
     }
@@ -213,32 +217,43 @@ private struct PrintTools: View {
     @Bindable var bench: Workbench
     @State private var samples = false
     @State private var text = ""
+    @State private var isNew = false
     @FocusState private var types: Bool
     private var chosen: Print? { bench.design.prints.first { $0.id == bench.print } }
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             FlowRow {
-                Button("words or a number", systemImage: "textformat") { add(.text("abc", .sport)); text = "abc"; types = true }.buttonStyle(ChipButton())
-                Button(bench.draws ? "done drawing" : "draw with a finger", systemImage: "scribble") { withAnimation(.snappy) { bench.draws.toggle(); if bench.draws, case .lines? = chosen?.what {} else if bench.draws { bench.print = nil } } }.buttonStyle(ChipButton(isOn: bench.draws))
+                Button("words or a number", systemImage: "textformat") { add(.text("abc", .sport)); text = ""; isNew = true; types = true }.buttonStyle(ChipButton())
+                Button(bench.draws ? "done drawing" : "draw with a finger", systemImage: "scribble") { withAnimation(.snappy) {
+                    bench.draws.toggle(); guard bench.draws else { return }
+                    if let c = chosen, case .lines = c.what { bench.pen = c.color } else { bench.print = nil; let k = bench.design.paint.color; if abs(k.lightness - bench.pen.lightness) < 15 { bench.pen = k.lightness > 55 ? .named("red") : .named("cream") } }
+                } }.buttonStyle(ChipButton(isOn: bench.draws))
                 if chosen != nil { Button("take it away", systemImage: "trash") { let id = bench.print; withAnimation(.snappy) { bench.change { $0.prints.removeAll { $0.id == id } }; bench.print = nil } }.buttonStyle(ChipButton()) }
             }
-            if bench.draws { Text("draw on the piece above.").foregroundStyle(.quiet) }
+            if bench.draws { Text("draw on the piece above.").foregroundStyle(.quiet); Palette(tint: bench.pen, step: "pen") { bench.pen = $0 } }
             else if let p = chosen {
                 if case .text(_, let l) = p.what {
-                    TextField("words", text: $text, axis: .vertical).lineLimit(1...4).focused($types).autocorrectionDisabled().padding(14).background(.block, in: .rect(cornerRadius: 16)).onChange(of: text) { set("words") { $0.what = .text(String(text.prefix(60)), l) } }
+                    HStack(spacing: 4) {
+                        // Until something is written the shirt shows "abc", and nothing written means no print.
+                        TextField("abc", text: $text, axis: .vertical).lineLimit(1...4).focused($types).autocorrectionDisabled().accessibilityLabel("words").padding(14).onChange(of: text) { if types, !text.isEmpty { set("words") { $0.what = .text(String(text.prefix(60)), l) } } }
+                        if types { Button("done") { types = false }.fontWeight(.semibold).frame(minWidth: 60, minHeight: 44).contentShape(.rect).buttonStyle(.plain) }
+                    }
+                    .background(.block, in: .rect(cornerRadius: 16))
                     FlowRow { ForEach(Print.Letters.allCases, id: \.self) { x in Button(x.rawValue) { set { if case .text(let t, _) = $0.what { $0.what = .text(t, x) } } }.buttonStyle(ChipButton(isOn: x == l)).accessibilityAddTraits(x == l ? .isSelected : []) } }
                 }
                 Text("move it with a finger, and size or turn it with two.").font(.subheadline).foregroundStyle(.quiet)
+                HStack(spacing: 8) { ForEach([("up", 0, -1), ("down", 0, 1), ("left", -1, 0), ("right", 1, 0)], id: \.0) { n, x, y in Button("move it \(n)", systemImage: "arrow.\(n)") { set("nudge") { $0.x += Double(x); $0.y += Double(y) } }.labelStyle(.iconOnly).buttonStyle(ChipButton()).buttonRepeatBehavior(.enabled) } }
                 Measured(name: "size", value: p.size, range: 1...50, step: 0.5, say: "\(Int(p.size)) centimeters") { v in set("size") { $0.size = v } }
                 Measured(name: "turned", value: p.angle, range: -180...180, step: 5, say: "\(Int(p.angle)) degrees") { v in set("turn") { $0.angle = v } }
                 Palette(tint: p.color, step: "print") { t in set("tint") { $0.color = t } } sample: { samples = true }
             }
-            Row(name: "shapes") { ForEach(Motif.allCases, id: \.self) { m in Tile(design: sample(m), name: m.rawValue, isOn: { if case .shape(m)? = chosen?.what { true } else { false } }()) { if case .shape? = chosen?.what { set { $0.what = .shape(m) } } else { add(.shape(m)) } } } }
+            if !bench.draws { Row(name: "shapes") { ForEach(Motif.allCases, id: \.self) { m in Tile(design: sample(m), name: m.rawValue, isOn: { if case .shape(m)? = chosen?.what { true } else { false } }()) { if case .shape? = chosen?.what { set { $0.what = .shape(m) } } else { add(.shape(m)) } } } } }
         }
+        .onChange(of: types) { withAnimation(.snappy) { bench.types = types; if !types, text.isEmpty, case .text? = chosen?.what { let id = bench.print; bench.change("words") { $0.prints.removeAll { $0.id == id } }; bench.print = nil } } }.onDisappear { bench.types = false }
         .onAppear { if bench.print == nil { bench.print = bench.design.prints.last?.id }; read() }.onChange(of: bench.print) { read() }
         .sheet(isPresented: $samples) { ColorFromPhoto { t in set { $0.color = t } } }
     }
-    private func read() { if case .text(let t, _)? = chosen?.what { text = t } }
+    private func read() { if isNew { isNew = false } else if case .text(let t, _)? = chosen?.what { text = t } }
     private func fresh(_ w: Print.What, _ d: Design) -> Print { let s = Garments.printSpot(d), l = d.paint.color.lightness; return Print(w, color: l > 60 ? .named({ if case .text = w { "black" } else { "red" } }()) : .named("cream"), x: s.x, y: s.y, size: s.size) }
     private func sample(_ m: Motif) -> Design { var d = bench.design; d.prints = [fresh(.shape(m), d)]; return d }
     private func add(_ w: Print.What) { let p = fresh(w, bench.design); withAnimation(.snappy) { bench.draws = false; bench.change { $0.prints.append(p) }; bench.print = p.id } }

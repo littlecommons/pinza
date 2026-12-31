@@ -9,7 +9,8 @@ Write about it in plain, short words, without jargon.
 - `Store.xcconfig`: the ID (`com.may.pinza`), version and build number of the store version. Raise the build number for every file that is uploaded.
 - `Kit/`: a Swift package without any interface, tested on the Mac.
   - `Model`: pieces, outfits, days, washes, trips, setup. What is ready, due or in the wash is **always worked out from days and washes, never saved**.
-  - `Drawings`: every piece of clothing as shapes, in real centimeters. `FlatLay` lays an outfit out.
+  - `Drawings`: every piece of clothing as shapes, in real centimeters. `FlatLay` lays an outfit out. Pieces with a `design` are drawn by `Tailor` (`Uppers`, `Lowers`, `Shoes`, `Smalls`); without one, by the first drawings in `Garments`, which must never change. `Hands` finds the part under a finger, bends the drawing, and works out which choices make a difference.
+  - `Forms.swift` has everything there is to start from, `Design.swift` what can be chosen. `pieces.txt` is a hundred real pieces as recipes: the wish list and its test.
   - `Storage`: SQLite, one JSON document for each item. A change is saved whole or not at all, and gives back its undo.
   - `Exchange`: the shared file (zip: `closet.json`, `clothes.csv`, `pictures/`), photos (background, color, kind). `SeeThrough` finds pictures that already have no background.
   - `drawsheet`: pictures of the drawings, without a simulator.
@@ -35,7 +36,7 @@ Write about it in plain, short words, without jargon.
 - today, closet and wash are filled with the field; pages to read (diary, a piece, settings) are paper. The clothes lie and hang right on it: no cards, no shadows, no gradients, few words, all lowercase.
 - Drawings have one line width (`Pen.width`). Text on any color needs a contrast of 4.5 or more. On the field use `fieldQuiet` and `fieldLine`, not `quiet` and `hair`.
 - After changing a main screen, look at it beside so la and ladera, as in `docs/pictures/family.png`.
-- Whatever can be chosen must change the drawing. A test checks it.
+- Whatever can be chosen must change the drawing. `Garments.options` and `extras` leave out the rest by comparing drawings, and tests check it.
 - Nothing moves away under a finger: the shelves of a day keep their order while the day is open.
 - Photos are made smaller and lose their location before they are kept.
 - Look at large text, dark, iPad and the foldable before calling a page done.
@@ -47,6 +48,8 @@ Write about it in plain, short words, without jargon.
 - Background removal and recognizing clothes don't run in the simulator. There the whole photo is kept and the app asks for the kind. The same code is tested on the Mac. The camera page opens there, but takes no picture.
 - A picture that already has no background is kept as it is and never cut out again: one picture is both the original and the cut-out (the same id), and "whole photo" isn't offered. Only the empty space around it goes. An alpha channel with nothing see-through in it counts as an ordinary photo.
 - Pictures for a page are unpacked one after the other with `Pictures.read`. Never unpack many in tasks of their own: HEIC blocks its thread, all of Swift's threads wait for each other, and the page stays empty for good.
+- `Piece.design` is an addition, not a new format: 1.0 (2) skips it and reads `type`, `cut`, `pattern` and `colors`, which `Piece.draw` keeps in step. An old piece gets a design only when somebody changes its drawing.
+- No brand logos among the shapes.
 - Care signs are drawn by us, with words: the official symbols are a trademark.
 - "how many of these" multiplies the wears before a wash (five equal t-shirts).
 - "left the closet" keeps the history. "delete" forgets it, and says so.

@@ -111,7 +111,8 @@ private struct LittleCommonsSection: View {
 struct HelpPage: View {
     private static let parts: [(String, String)] = [
         ("starting", "you don't have to add everything. start with what you wear this week, and add a piece when you put it on. after a month most of your closet is here."),
-        ("adding quickly", "drawing: choose the kind and a color, hang it up, and the next one is ready to change. photos: choose many at once, and check the kinds the app suggests. several pieces in one photo can be taken apart."),
+        ("adding quickly", "drawing: choose what is nearest, change what is different, and hang it up. a touch on it opens that part. photos: choose many at once, and check the kinds the app suggests. several pieces in one photo can be taken apart."),
+        ("drawing anything", "touch a part of the drawing, such as a sleeve or the collar, to change its shape, color, fabric or pattern. add words, a number, shapes or your own lines under prints. by hand, pull the points until it looks like yours. the arrow in the corner takes back a step."),
         ("photo or drawing", "each piece can have both. change it on its page, whenever you like."),
         ("what you wore", "on today, touch what you're wearing. touch again to take it off. the days above let you fill in one you forgot."),
         ("outfits", "wear some pieces, then save them as an outfit. next time the whole of it is one touch."),

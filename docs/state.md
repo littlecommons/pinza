@@ -1,15 +1,22 @@
-# state, 30 december 2026
+# state, 31 december 2026
 
 The store version is made for the owner's own TestFlight, without extensions or special features.
 - 1.0 (1): the first file. **On a page with many cut-out photos they can stay empty**, sometimes after a restart too; nothing is lost.
 - 1.0 (2): that is repaired. Pictures without a background, such as a png, can be hung up, and pictures can come from files.
+- 1.0 (3): the clothing editor. Nearly any piece can be drawn, so that no picture is needed.
 
 "tried" means used or looked at in the simulator. Nothing has been on a real phone yet.
 
 ## adding clothes
 | wish | state |
 |---|---|
-| from the app's own drawings, kind, options, colors, live | done, tried |
+| from the app's own drawings: about 150 things to start from, or one that's in the closet | done, tried |
+| touch a part to change its shape, color, fabric or pattern | done, tried |
+| words, numbers, shapes and lines drawn with a finger; moved, sized and turned | done, tried |
+| shape by hand, both sides or one | done, tried |
+| a color from a photo | done, tried with a made-up photo |
+| the hundred real pieces of `Kit/pieces.txt` | done, tested: all can be made with what the editor offers, and no two look the same |
+| clothes from 1.0 (2) stay as they were | done, tested: same shapes, same file; 1.0 (2) also opens closets from 1.0 (3), without the new details |
 | several photos at once from the photo picker | done, tried with the real picker |
 | pictures that already have no background (png and others) | done, tried with made-up pictures: they stay see-through, empty space around them goes, also in a copy. webp not tried |
 | pictures from files, several at once | done, tried with the real file page |

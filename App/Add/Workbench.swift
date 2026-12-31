@@ -27,6 +27,10 @@ import SwiftUI
     var handle: String?
     var oneSide = false
     var draws = false
+    /// The color a finger draws with. Another color begins another drawing.
+    var pen = Tint.named("red")
+    /// Somebody is writing, and the keyboard needs the room.
+    var types = false
 
     init(_ d: Design) { design = d; hangs = Self.hangs(d); sketch = Garments.sketch(d, hangs: Self.hangs(d)); area = d.family.areas[0].id }
     private static func hangs(_ d: Design) -> Bool { Form.named(d.form)?.kind.group.hangs ?? false }
@@ -43,9 +47,13 @@ import SwiftUI
         last = step; next = []; design = d; sketch = Garments.sketch(d, hangs: hangs)
     }
     func rest() { last = nil }
-    private func show(_ d: Design) { last = nil; design = d; sketch = Garments.sketch(d, hangs: hangs); if let p = print, !d.prints.contains(where: { $0.id == p }) { print = nil } }
-    /// Something else altogether. There's no way back from here, because nothing of it is left.
-    func start(_ d: Design) { design = d; hangs = Self.hangs(d); sketch = Garments.sketch(d, hangs: hangs); past = []; next = []; last = nil; part = d.family == .watch ? .metal : .body; print = nil; handle = nil; area = d.family.areas[0].id }
+    private func show(_ d: Design) {
+        let other = d.family != design.family; last = nil; design = d; hangs = Self.hangs(d); sketch = Garments.sketch(d, hangs: hangs)
+        if let p = print, !d.prints.contains(where: { $0.id == p }) { print = nil }
+        if other { part = d.family == .watch ? .metal : .body; handle = nil; draws = false; area = d.family.areas[0].id }
+    }
+    /// Something else altogether, with a way back.
+    func start(_ d: Design) { past.append(design); next = []; show(d) }
 
     // MARK: Areas
 
@@ -95,7 +103,7 @@ struct Easel: View {
     var body: some View {
         GeometryReader { g in
             let s = bench.sketch, f = held ?? frame(s), k = min((g.size.height - 26) / f.height, (g.size.width - 90) / f.width, 6)
-            let o = CGPoint(x: g.size.width / 2 - f.midX * k, y: bench.hangs ? 13 - f.minY * k + max((g.size.height - 26 - f.height * k) / 2, 0) * 0.3 : g.size.height / 2 - f.midY * k)
+            let o = CGPoint(x: g.size.width / 2 - f.midX * k, y: bench.hangs ? 13 - f.minY * k + max((g.size.height - 26 - f.height * k) / 2, 0) * 0.6 : g.size.height / 2 - f.midY * k)
             let at = CGAffineTransform(a: k, b: 0, c: 0, d: k, tx: o.x, ty: o.y)
             ZStack(alignment: .topLeading) {
                 if bench.hangs { Rod().offset(y: o.y - 14.5 * k - Rod.height / 2) }
@@ -106,7 +114,7 @@ struct Easel: View {
                 if glow > 0 { Path(s.outline(of: bench.part)).applying(at).stroke(Theme.accent, style: StrokeStyle(lineWidth: 2.5, lineJoin: .round)).opacity(glow).allowsHitTesting(false) }
                 if bench.area == Workbench.prints { prints(at, k) }
                 if bench.area == Workbench.hand { hands(at, k) }
-                if !stroke.isEmpty { Path { p in p.addLines(stroke) }.stroke(Color(bench.design.prints.first { $0.id == bench.print }?.color ?? .named("red")), style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round)).allowsHitTesting(false) }
+                if !stroke.isEmpty { Path { p in p.addLines(stroke) }.stroke(Color(bench.pen), style: StrokeStyle(lineWidth: 0.6 * k, lineCap: .round, lineJoin: .round)).allowsHitTesting(false) }
             }
             .frame(width: g.size.width, height: g.size.height, alignment: .topLeading).contentShape(.rect).coordinateSpace(.named(Self.space))
             .gesture(drawing(at), isEnabled: bench.draws)
@@ -154,9 +162,9 @@ struct Easel: View {
             // Kept as lines around a middle, in tenths of its size, so that it can be moved and made larger like any other print.
             bench.change { d in
                 var thin: [CGPoint] = []; for p in all where thin.last.map({ hypot($0.x - p.x, $0.y - p.y) > 0.35 }) ?? true { thin.append(p) }
-                let i = d.prints.firstIndex { p in if case .lines = p.what { p.id == bench.print } else { false } }
+                let i = d.prints.firstIndex { p in if case .lines = p.what { p.id == bench.print && p.color == bench.pen } else { false } }
                 if let i, case .lines(let old) = d.prints[i].what { let q = d.prints[i], a = -q.angle * .pi / 180; d.prints[i].what = .lines(old + [thin.flatMap { p in let x = p.x - q.x, y = p.y - q.y; return [round3((x * cos(a) - y * sin(a)) / q.size), round3((x * sin(a) + y * cos(a)) / q.size)] }]) }
-                else { let x = (thin.map(\.x).min()! + thin.map(\.x).max()!) / 2, y = (thin.map(\.y).min()! + thin.map(\.y).max()!) / 2; var n = Print(.lines([thin.flatMap { [round3(($0.x - x) / 12), round3(($0.y - y) / 12)] }]), color: d.paint.color.lightness > 55 ? .named("red") : .named("cream")); n.x = x; n.y = y; n.size = 12; d.prints.append(n); bench.print = n.id }
+                else { let x = (thin.map(\.x).min()! + thin.map(\.x).max()!) / 2, y = (thin.map(\.y).min()! + thin.map(\.y).max()!) / 2; var n = Print(.lines([thin.flatMap { [round3(($0.x - x) / 12), round3(($0.y - y) / 12)] }]), color: bench.pen); n.x = x; n.y = y; n.size = 12; d.prints.append(n); bench.print = n.id }
             }
         }
     }

@@ -30,6 +30,13 @@ private func properties(_ d: Data) -> [CFString: Any] { CGImageSourceCreateWithD
         #expect(two.plan(into: Closet()).new.count == 7); let same = two.plan(into: two.closet); #expect(same.isEmpty && same.same == 7)
         #expect(one.csv.contains("\"'=1+1, \"\"best\"\"\"")); #expect(one.csv.split(separator: "\r\n").count == 3)
     }
+    /// Drawings from the editor travel whole, together with what version 1.0 (2) reads.
+    @Test func drawingsTravel() throws {
+        var d = Form.named("hoodie")!.design; #expect(d.read("body=olive/fleece/tartan(cream,red)*1.4@20 !text(10) hem:ribbed").isEmpty); d.pulls["hem"] = Pull(x: 3, y: -2)
+        let p = Piece(d, name: "drawn"), one = Parcel(closet: Closet(pieces: [p, Piece(.hat)]), pictures: [:]), two = try Parcel(file: one.file())
+        #expect(two.closet.pieces.first { $0.id == p.id }?.design == d); #expect(two.closet.pieces.first { $0.type == .hat }?.design == nil); #expect(two.closet.pieces.first { $0.id == p.id }?.type == .sweatshirt)
+        #expect(two.plan(into: two.closet).isEmpty)
+    }
     @Test func nothingIsReplacedWithoutAsking() throws {
         let theirs = try Parcel(file: closet().file()); var mine = theirs.closet; mine.pieces[0].name = "mine"; mine.pieces.remove(at: 1)
         let other = Piece(.hat); mine.pieces.append(other); mine.days = [DayLog(day: Day("2026-12-01")!, worn: [.init(piece: other.id)], note: "sun")]

@@ -5,6 +5,7 @@ import SwiftUI
 /// and keeps its own storage, so nobody's closet is touched.
 ///   -library name   separate storage; add -fresh to empty it first
 ///   -demo           fills an empty closet with made-up clothes and five weeks of days
+///   -hundred path   fills an empty closet with everything in Kit/pieces.txt, to see a full one
 ///   -dressed n      wears the outfit n today
 ///   -tab name       today, closet, wash, diary, settings
 ///   -section name   clothes, outfits, trips
@@ -48,6 +49,13 @@ nonisolated enum Rehearsals {
     @MainActor static func run(library: Library, navigator: Navigator, preferences: Preferences) async {
         #if DEBUG
         if has("-demo"), library.closet.pieces.isEmpty { await Demo.fill(library) }
+        if let u = value("-hundred"), library.closet.pieces.isEmpty, let all = try? String(contentsOfFile: u, encoding: .utf8) {
+            let made = all.split(separator: "\n").filter { !$0.hasPrefix("#") }.compactMap { l -> Piece? in
+                let p = l.split(separator: "|").map { $0.trimmingCharacters(in: .whitespaces) }, w = p[1].split(separator: " ", maxSplits: 1).map(String.init); guard var d = Form.named(w[0])?.design else { return nil }
+                if w.count > 1 { _ = d.read(w[1]) }; return Piece(d, name: p[0])
+            }
+            _ = await library.change { _ in .init(changed: made) }.value
+        }
         if let n = value("-dressed").flatMap(Int.init), library.closet.outfits.indices.contains(n) { let o = library.closet.outfits[n].pieces; _ = await library.change { $0.wear(o, on: .today) }.value }
         let c = library.closet, n = value("-n").flatMap(Int.init) ?? 0
         func nth<T>(_ a: [T]) -> T? { a.indices.contains(n) ? a[n] : a.first }

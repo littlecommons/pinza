@@ -1,13 +1,12 @@
 import Exchange
 import Model
-import PhotosUI
 import SwiftUI
 
 /// Takes a color out of a photo: a finger on the fabric, and the color under it.
 struct ColorFromPhoto: View {
     let done: (Tint) -> Void
     @Environment(\.dismiss) private var dismiss
-    @State private var item: PhotosPickerItem?
+    @State private var isWorking = false
     @State private var image: CGImage?
     @State private var spot = UnitPoint.center
     @State private var tint = Tint.named("sage")
@@ -32,15 +31,15 @@ struct ColorFromPhoto: View {
                 } else {
                     Spacer(); Text("choose a photo, then touch the color you want in it.").multilineTextAlignment(.center).foregroundStyle(.quiet); if trouble { Text("that picture couldn't be read.").foregroundStyle(.alert) }
                 }
-                let label = image == nil ? "choose a photo" : "another photo"
-                PhotosPicker(selection: $item, matching: .images, preferredItemEncoding: .current) { Label(label, systemImage: "photo.on.rectangle") }.buttonStyle(ChipButton())
+                FlowRow { PhotoButtons(label: image == nil ? "photo" : "another photo", limit: 1, isWorking: $isWorking, take: take) }
                 if image == nil { Spacer() }
             }
             .column().padding(.vertical, 12).page().navigationTitle("a color from a photo").navigationBarTitleDisplayMode(.inline).toolbar { ToolbarItem(placement: .cancellationAction) { Button("cancel", systemImage: "xmark") { dismiss() } } }
         }
         .tint(.ink)
-        .onChange(of: item) { guard let item else { return }; Task { let d = try? await item.loadTransferable(type: Data.self); let i = await Self.small(d); trouble = i == nil; if let i { image = i; spot = .center; read() } } }
+        .onAppear { Rehearsals.photos { d in Task { await take(d) } } }
     }
+    private func take(_ d: [Data]) async { let i = await Self.small(d.first); trouble = i == nil; if let i { image = i; spot = .center; read() } }
     @concurrent private static func small(_ d: Data?) async -> CGImage? {
         guard let d, let s = CGImageSourceCreateWithData(d as CFData, nil) else { return nil }
         return CGImageSourceCreateThumbnailAtIndex(s, 0, [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true, kCGImageSourceThumbnailMaxPixelSize: 1200] as CFDictionary)

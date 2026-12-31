@@ -188,7 +188,13 @@ struct Tailor {
         let s = CGFloat(p.size), q: CGPath = switch p.what {
         case .shape(let m): motif(m).scaled(s)
         case .text(let t, let l): Lettering.path(t, l, height: s)
-        case .lines(let all): { let m = CGMutablePath(); for l in all { for i in stride(from: 0, to: l.count - 1, by: 2) { let at = CGPoint(x: l[i] * s, y: l[i + 1] * s); if i == 0 { m.move(to: at); if l.count == 2 { m.addLine(to: at) } } else { m.addLine(to: at) } } }; return m }()
+        case .lines(let all): {
+            // Bends from one middle to the next, so a finger's line has no corners.
+            let m = CGMutablePath()
+            for l in all { let q = stride(from: 0, to: l.count - 1, by: 2).map { CGPoint(x: l[$0] * s, y: l[$0 + 1] * s) }; guard let first = q.first, let last = q.last else { continue }
+                m.move(to: first); for (a, b) in zip(q.dropFirst(), q.dropFirst(2)) { m.addQuadCurve(to: CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2), control: a) }; m.addLine(to: last) }
+            return m
+        }()
         }
         return q.turned(CGFloat(p.angle)).moved(CGFloat(p.x), CGFloat(p.y))
     }
