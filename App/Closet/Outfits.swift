@@ -1,4 +1,5 @@
 import Model
+import Rows
 import SwiftUI
 
 struct OutfitList: View {

@@ -49,8 +49,10 @@ case "near":
             print(id, t, all.count, out.sorted { $0.0 < $1.0 }.prefix(5).map { "\($0.1) \(String(format: "%.1f", $0.0 * 100))" }.joined(separator: "  ")) }
     }
 case "try":
-    // drawsheet try out.png <columns> <width of a cell> "tshirt neck:v" "tshirt fit:boxy" …: any recipes side by side, small ones as on a rail.
-    let w = CGFloat(Double(args[4])!), all = args[5...].compactMap { l -> Piece? in let p = l.split(separator: " ", maxSplits: 1).map(String.init); guard var d = Form.named(p[0])?.design else { print("no form", p[0]); return nil }; if p.count > 1 { let wrong = d.read(p[1]); if !wrong.isEmpty { print(l, wrong) } }; return Piece(d) }
+    // drawsheet try out.png <columns> <width of a cell> "tshirt neck:v" "tshirt fit:boxy" …: any recipes side by side, small ones as on a rail. "^hem:3,-4" pulls a point.
+    let w = CGFloat(Double(args[4])!), all = args[5...].compactMap { l -> Piece? in let p = l.split(separator: " ", maxSplits: 1).map(String.init); guard var d = Form.named(p[0])?.design else { print("no form", p[0]); return nil }; if p.count > 1 {
+        let words = p[1].split(separator: " "); for w in words where w.hasPrefix("^") { let q = w.dropFirst().split(separator: ":"), v = q[1].split(separator: ",").map { Double($0)! }; d.pulls[String(q[0])] = Pull(x: v[0], y: v[1]) }
+        let wrong = d.read(words.filter { !$0.hasPrefix("^") }.joined(separator: " ")); if !wrong.isEmpty { print(l, wrong) } }; return Piece(d) }
     sheet(all, args[2], columns: Int(args[3])!, cell: CGSize(width: w, height: w * 1.2), same: true)
 case "speed":
     // How long a full closet takes to draw for the first time, as large as on the rail of a phone.

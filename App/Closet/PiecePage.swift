@@ -1,4 +1,5 @@
 import Model
+import Rows
 import SwiftUI
 
 /// One piece: how it is, what it's been through, and what to do with it.

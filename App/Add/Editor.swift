@@ -1,5 +1,6 @@
 import Drawings
 import Model
+import Rows
 import SwiftUI
 
 /// The clothing editor: the drawing, and everything about the part in hand.
@@ -292,7 +293,9 @@ private struct HandTools: View {
             Text("pull the points on the drawing to change its shape.").foregroundStyle(.quiet)
             FlowRow { ForEach(all) { x in let on = x.id == h.id; Button(x.name) { bench.handle = x.id }.buttonStyle(ChipButton(isOn: on)).accessibilityAddTraits(on ? .isSelected : []) } }
             HStack(spacing: 8) {
-                ForEach([("up", "arrow.up", 0, -1), ("down", "arrow.down", 0, 1), ("in", "arrow.right.and.line.vertical.and.arrow.left", -1, 0), ("out", "arrow.left.and.line.vertical.and.arrow.right", 1, 0)], id: \.0) { n, icon, x, y in
+                // What has two sides goes in and out, a single point left and right.
+                let ways = [("up", "arrow.up", 0, -1), ("down", "arrow.down", 0, 1)] + (h.isPaired ? [("in", "arrow.right.and.line.vertical.and.arrow.left", -1, 0), ("out", "arrow.left.and.line.vertical.and.arrow.right", 1, 0)] : [("left", "arrow.left", -1, 0), ("right", "arrow.right", 1, 0)])
+                ForEach(ways, id: \.0) { n, icon, x, y in
                     if !(h.isCentered && x != 0) { Button("\(h.name) \(n)", systemImage: icon) { nudge(h, left, Double(x), Double(y)) }.labelStyle(.iconOnly).buttonStyle(ChipButton()).buttonRepeatBehavior(.enabled) }
                 }
             }
@@ -303,9 +306,9 @@ private struct HandTools: View {
     private func nudge(_ h: Handle, _ left: Bool, _ x: Double, _ y: Double) {
         let one = bench.oneSide && h.isPaired, key = h.id + (one && left ? "<" : "")
         bench.change("nudge" + key) { d in
-            let was = Garments.pull(d, h, left: one && left), out: Double = one && left ? -1 : 1
+            let was = Garments.pull(d, h, left: one && left), out: Double = one && left ? -1 : 1, r = Garments.reach(d, h)
             if one, !left, d.pulls[h.id + "<"] == nil { d.pulls[h.id + "<"] = Pull(x: -was.width, y: was.height) }
-            d.pulls[key] = Pull(x: min(max(was.width + x * out, -30), 30), y: min(max(was.height + y, -40), 40))
+            d.pulls[key] = Pull(x: min(max(was.width + x * out, r.x.lowerBound), r.x.upperBound), y: min(max(was.height + y, r.y.lowerBound), r.y.upperBound))
         }
     }
 }

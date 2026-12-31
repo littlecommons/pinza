@@ -115,6 +115,32 @@ import Testing
         }
         let b = Bend([CGPoint(x: 0, y: 0), CGPoint(x: 10, y: 0), CGPoint(x: 0, y: 30), CGPoint(x: 10, y: 30)], [.zero, .zero, .zero, CGSize(width: 5, height: 2)]), p = b.move(CGPoint(x: 10, y: 30)); #expect(abs(p.x - 15) < 0.2 && abs(p.y - 32) < 0.2)
     }
+    /// However the upper of a shoe is pulled, the sole stays flat on the ground and the toes stay on it.
+    @Test func aPulledShoeStaysAShoe() {
+        func seen(_ d: Design) -> (sole: CGRect, upper: CGRect) {
+            // The near one of the two is drawn last.
+            let all = Garments.sketch(d, hangs: false).layers, one = all.suffix(all.count / 2); func space(_ p: Part) -> CGRect { one.first { $0.part == p && $0.line == nil && $0.alpha > 0.9 }?.path.boundingBoxOfPath ?? .null }
+            return (space(.sole), space(.body))
+        }
+        // Every height of heel, sole and shaft, and every shape of upper.
+        for f in ["sneakers", "runners", "hightops", "oxfords", "ballet", "clogs", "heels", "wedges", "laceboots", "tallboots", "cowboyboots", "slippers"].compactMap(Form.named) {
+            let plain = seen(f.design), all = Garments.handles(f.design), upper = all.filter { !["sole", "heel"].contains($0.id) }; #expect(!plain.sole.isNull, "\(f.id)")
+            func check(_ d: Design, _ what: String, flat: Bool) {
+                let s = seen(d); if flat { #expect(abs(s.sole.minY - plain.sole.minY) < 0.05 && abs(s.sole.maxY - plain.sole.maxY) < 0.05, "\(f.id) \(what): \(s.sole) was \(plain.sole)") }
+                #expect(s.upper.maxX - s.sole.maxX < max(plain.upper.maxX - plain.sole.maxX, 0) + 0.6, "\(f.id) \(what): the upper sticks out"); #expect(s.upper.maxY < s.sole.maxY + 0.05, "\(f.id) \(what): the upper is below the sole")
+            }
+            for x in [-30, 30] as [Double] { for y in [-40, 40] as [Double] {
+                for h in all where x * y < 0 || h.id == "toe" { var d = f.design; d.pulls[h.id] = Pull(x: x, y: y); check(d, "\(h.id) \(x) \(y)", flat: upper.contains(h)); let r = Garments.reach(d, h), at = Garments.pull(d, h, left: false); #expect(r.x.contains(at.width) && r.y.contains(at.height)) }
+                var d = f.design; for h in upper { d.pulls[h.id] = Pull(x: x, y: y) }; check(d, "all \(x) \(y)", flat: true)
+            } }
+            // As somebody pulled it on a real phone.
+            var d = f.design; d.pulls = ["back": Pull(x: 0, y: -2), "vamp": Pull(x: -7, y: 4.7), "toe": Pull(x: 3.8, y: -1.3)]; check(d, "on the phone", flat: true)
+        }
+        // The dot stays under the finger, as far as it can go.
+        for f in Form.all where f.family == .shoe {
+            for h in Garments.handles(f.design) { for v in [CGSize(width: 2, height: -2), CGSize(width: -2, height: 1.5)] { var d = f.design; d.pulls[h.id] = Pull(x: v.width, y: v.height); let p = Garments.place(d, h, left: false), by = Garments.pull(d, h, left: false); #expect(hypot(p.x - h.at.x - by.width, p.y - h.at.y - by.height) < 1.2, "\(f.id) \(h.id) \(by): \(p) from \(h.at)") } }
+        }
+    }
     /// Pieces from version 1.0 (2) are drawn as they were there. The number was taken from its own code.
     @Test func oldPiecesLookTheSame() { #expect(Self.old() == 7412082694859964685) }
     static func old() -> UInt64 {
@@ -154,7 +180,10 @@ import Testing
     /// A whole page of drawn pieces has to be quick.
     @Test func drawingIsQuick() {
         let all = Self.wishes.map { w in var d = Form.named(w.form)!.design; _ = d.read(w.recipe); return d }
-        let t = ContinuousClock().measure { for d in all { let g = Form.named(d.form)!.kind.group; _ = Garments.image(Garments.sketch(d, hangs: g.hangs), group: g, scale: 4, hung: true) } }
+        // The work itself, not the waiting for other programs on a busy Mac.
+        let start = clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)
+        for d in all { let g = Form.named(d.form)!.kind.group; _ = Garments.image(Garments.sketch(d, hangs: g.hangs), group: g, scale: 4, hung: true) }
+        let t = Duration.nanoseconds(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) - start)
         print("kinds: \(all.count) pieces drawn in \(t)"); #expect(t < .seconds(6))
     }
 }

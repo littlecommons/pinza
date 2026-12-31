@@ -50,7 +50,10 @@ extension Garments {
             return a
         case .trousers: let y: CGFloat = d[.top] == "bib" ? 33 : d[.top] == "paperbag" ? 5 : 0, g = Legs(d, waist: 18.4, at: y, onto: false); return [Handle("waist", "waist", 18.4, y), Handle("hip", "hip", 23, y + 18), Handle("knee", "knee", (g.outer + 23) / 2, (g.end + g.crotch) / 2), Handle("hem", "end of the leg", g.outer, g.end), Handle("inner", "inside of the leg", g.inner, g.end), Handle("middle", "between the legs", 0, g.crotch)]
         case .skirt: let k = Skirt(d, waist: 16.6, at: 0); return [Handle("waist", "waist", 16.6, 0), Handle("hip", "hip", 16.6 + (k.h - 16.6) * 0.45, k.end * 0.42), Handle("hem", "hem", k.h, k.end), Handle("middle", "middle of the hem", 0, k.end)]
-        case .shoe: let tall = Tailor(d).shoeTop; return [Handle("toe", "toes", 15, 5, one: true), Handle("vamp", "instep", 6, 0, one: true), Handle("top", "front of the opening", 0, tall, one: true), Handle("back", "back of the opening", -14, tall + 1, one: true), Handle("sole", "sole in front", 14, 10, one: true), Handle("heel", "heel", -14, 10, one: true)]
+        case .shoe:
+            let l = Tailor.Last(d); func on(_ id: String, _ name: String, _ x: CGFloat, _ y: CGFloat) -> Handle { let p = l.on(CGPoint(x: x, y: y)); return Handle(id, name, p.x, p.y, one: true) }
+            return [on("toe", "toes", 15, -1.6), on("vamp", "instep", 6, -6.6), on("top", "front of the opening", l.tall > 0 ? 0.8 : 0, l.tall > 0 ? 0.5 - l.tall : -11.6), on("back", "back of the opening", -14, l.tall > 0 ? 1 - l.tall : -10.6),
+                    Handle("sole", "sole in front", l.on(CGPoint(x: 14, y: 0)).x, 10, one: true), Handle("heel", "heel", -14, 10, one: true)]
         default:
             // The corners and the middles of its sides.
             var plain = d; plain.pulls = [:]; let paired = [.glove, .sock].contains(d.family), b = paired ? Tailor.single(plain) : sketch(plain, hangs: false).box, one = abs(b.midX) > 1.4
@@ -60,8 +63,26 @@ extension Garments {
     }
     /// The space a print takes, in centimeters.
     public static func space(of p: Print) -> CGRect { let b = Tailor.path(p).boundingBox; return b.isNull || b.isEmpty ? CGRect(x: p.x - 2, y: p.y - 2, width: 4, height: 4) : b }
-    /// How far a handle has moved. The left one follows the right one until it is pulled by itself.
+    /// How far a handle can go. A shoe stays one that a foot fits in.
+    public static func reach(_ d: Design, _ h: Handle) -> (x: ClosedRange<Double>, y: ClosedRange<Double>) {
+        guard d.family == .shoe else { return (-30...30, -40...40) }
+        let l = Tailor.Last(d)
+        return switch h.id {
+        case "toe": (-4...7, -4...2)
+        case "vamp": (-5...6, -8...3.5)
+        case "top", "back": (-5...5, -14...max(3, l.tall * 0.4))
+        case "sole": (-4...7, -5...2)
+        default: (-4...4, l.rise > 2 ? -l.rise * 0.35...5 : -4...3)
+        }
+    }
+    /// Where a handle is now, on the drawing as it was pulled.
+    public static func place(_ d: Design, _ h: Handle, left: Bool) -> CGPoint {
+        if d.family == .shoe { return ShoeBend(d).move(h.at, isSole: ["sole", "heel"].contains(h.id)) }
+        let by = pull(d, h, left: left); return CGPoint(x: (left ? -h.at.x : h.at.x) + by.width, y: h.at.y + by.height)
+    }
+    /// How far a handle was pulled. The left one follows the right one until it is pulled by itself.
     public static func pull(_ d: Design, _ h: Handle, left: Bool) -> CGSize {
+        if d.family == .shoe { guard let p = d.pulls[h.id] else { return .zero }; let r = reach(d, h); return CGSize(width: min(max(p.x, r.x.lowerBound), r.x.upperBound), height: min(max(p.y, r.y.lowerBound), r.y.upperBound)) }
         if left, let p = d.pulls[h.id + "<"] { return CGSize(width: p.x, height: p.y) }
         guard let p = d.pulls[h.id] else { return .zero }; return CGSize(width: left ? -p.x : p.x, height: p.y)
     }
@@ -71,6 +92,11 @@ extension Tailor {
     /// Moves everything along with the points that were pulled, the way a thin sheet would bend. Points that weren't pulled hold still.
     func warped(_ layers: [Layer]) -> [Layer] {
         guard !d.pulls.isEmpty else { return layers }
+        if d.family == .shoe {
+            let b = ShoeBend(d); var known: [Int: [ObjectIdentifier: (CGPath, CGPath)]] = [:]
+            func path(_ p: CGPath, _ isSole: Bool) -> CGPath { let k = ObjectIdentifier(p), n = isSole ? 1 : 0; if let (_, m) = known[n]?[k] { return m }; let m = p.mapped { b.move($0, isSole: isSole) }; known[n, default: [:]][k] = (p, m); return m }
+            return layers.map { l in let isSole = l.part == .sole || l.part == .heel; var n = l; n.path = path(l.path, isSole); n.clip = l.clip.map { path($0, isSole) }; return n }
+        }
         let all = Garments.handles(d), hasArms = layers.contains(where: \.isArm)
         func bend(_ hs: [Handle]) -> Bend {
             var from: [CGPoint] = [], by: [CGSize] = []
@@ -88,12 +114,40 @@ extension Tailor {
         if d.family == .sock { let h: CGFloat = switch d[.length] { case "low": 5; case "ankle": 9; case "knee": 30; default: 17 }; return CGRect(x: -6, y: -h, width: 21, height: h + 11.6) }
         let l: CGFloat = switch d[.length] { case "short": 8; case "long": 30; default: 12 }; return CGRect(x: -10, y: -14, width: 17, height: 14 + l)
     }
-    var shoeTop: CGFloat { switch d[.shaft] { case "ankle": -14; case "high": -20; case "calf": -27; case "knee": -40; case "thigh": -61; default: -5 } }
     /// Prints lie on the first piece of fabric, whatever came on top of it.
     mutating func printOnTop() { if !d.prints.isEmpty, let p = layers.first(where: { $0.part == .body && $0.line == nil })?.path { print(on: p) } }
 }
 extension Family {
     public var takesPrints: Bool { ![.shoe, .glasses, .jewelry, .watch, .belt, .glove, .sock, .bra].contains(self) }
+}
+/// How a shoe gives way. The sole is stiff: only its own two points and the length of the toes move it. The upper is sewn to it,
+/// so it follows the sole all along the seam and bends freely above.
+struct ShoeBend {
+    private let last: Tailor.Last, heel: CGSize, sole: CGSize
+    private var front: CGFloat, upper = Bend([], [])
+    init(_ d: Design) {
+        let all = Garments.handles(d); func by(_ id: String) -> CGSize { all.first { $0.id == id }.map { Garments.pull(d, $0, left: false) } ?? .zero }
+        last = Tailor.Last(d); heel = by("heel"); sole = by("sole"); front = min(max(sole.width + by("toe").width, -5), 8)
+        var from: [CGPoint] = [], to: [CGSize] = []
+        for h in all where !["sole", "heel"].contains(h.id) { let g = ground(h.at), p = by(h.id); from.append(h.at); to.append(CGSize(width: g.width + (h.id == "toe" ? 0 : p.width), height: g.height + p.height)) }
+        for x in stride(from: -14, through: 14, by: 7) as StrideThrough<CGFloat> { let p = CGPoint(x: x, y: last.seam(x)); from.append(p); to.append(ground(p)) }
+        upper = Bend(from, to, reach: 9)
+    }
+    /// What the sole does at a point, and with it all that stands on it.
+    private func ground(_ p: CGPoint) -> CGSize {
+        let e = Tailor.Last.soft((p.x + 14) / 28), seam = last.seam(p.x)
+        // A real heel gets longer or shorter; without one the shoe tilts.
+        let deep = last.rise > 2 ? min(max((p.y - last.seam(-14)) / (10 - last.seam(-14)), 0), 1) : 1
+        // Going forward or back matters less the higher it is.
+        let near = Tailor.Last.soft(1 - (seam - 2 - p.y) / 12)
+        return CGSize(width: (heel.width * (1 - e) * (last.rise > 2 ? deep : 1) + front * e) * near, height: heel.height * (1 - e) * deep + sole.height * e)
+    }
+    func move(_ p: CGPoint, isSole: Bool) -> CGPoint {
+        let g = ground(p); if isSole { return CGPoint(x: p.x + g.width, y: p.y + g.height) }
+        let above = last.seam(p.x) - p.y, s = Tailor.Last.soft(above / 1.5), u = upper.move(p)
+        // Never through the sole, nor further forward than it reaches.
+        return CGPoint(x: min(p.x + g.width * (1 - s) + (u.x - p.x) * s, max(p.x, 15.4) + front), y: min(p.y + g.height * (1 - s) + (u.y - p.y) * s, last.seam(p.x) + g.height - above * 0.25))
+    }
 }
 /// A smooth way through given points: the thin plate spline.
 struct Bend {

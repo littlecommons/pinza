@@ -6,8 +6,9 @@ The store version is made for the owner's own TestFlight, without extensions or 
 - 1.0 (3): the clothing editor. Nearly any piece can be drawn, so that no picture is needed.
 - 1.0 (4): the cuts within one kind. Necks, collars, fits, lengths, shoulders, sleeves and hems that people really tell apart, visible on the rail too.
 - 1.0 (5): "low stand" is called mock neck, there is a mock-neck t-shirt to start from, and names with a hyphen are found as two words too.
+- 1.0 (6): buttons no longer fall onto the row below (the heel under the arrows, seen by the owner on their iPhone). When a shoe is pulled by hand its sole stays flat and the toes stay on it.
 
-"tried" means used or looked at in the simulator. Nothing has been on a real phone yet.
+"tried" means used or looked at in the simulator. The owner uses it on their iPhone since 1.0 (5); what is written here was tried in the simulator.
 
 ## adding clothes
 | wish | state |
@@ -15,7 +16,7 @@ The store version is made for the owner's own TestFlight, without extensions or 
 | from the app's own drawings: about 180 things to start from, or one that's in the closet | done, tried |
 | touch a part to change its shape, color, fabric or pattern | done, tried |
 | words, numbers, shapes and lines drawn with a finger; moved, sized and turned | done, tried |
-| shape by hand, both sides or one | done, tried |
+| shape by hand, both sides or one | done, tried for every kind, also narrow and with large text. A shoe that was pulled in 1.0 (3) to (5) looks a little different, because its sole is flat now |
 | a color from a photo | done, tried with a made-up photo |
 | cuts within one kind: fit and length apart, so boxy and cropped go together; necks, bands, shoulders, sleeves, hems, legs | done, tested: they differ by a set amount at the size of a tile |
 | the 116 real pieces of `Kit/pieces.txt` (103, and 13 that differ by their cut alone) | done, tested: all can be made with what the editor offers, and no two look the same. Which don't look good yet is below |

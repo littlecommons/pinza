@@ -36,23 +36,33 @@ extension Tailor {
         layers += one.layers.map { l in var n = l; n.path = l.path.copy(using: &t)!; n.clip = l.clip?.copy(using: &t); n.tint = l.tint.mixed(with: Self.shadow, 0.16); return n } + one.layers
     }
 
+    /// What a shoe is built on: how thick its sole is, how high its heel and how tall its shaft.
+    struct Last {
+        let thick, rise, tall, base: CGFloat, isPointed: Bool
+        init(_ d: Design) {
+            let plain: CGFloat = switch d[.sole] { case "rubber": 3.4; case "chunky": 5.6; case "lug": 4.2; case "cork": 3.2; case "rope": 3; default: 1.3 }
+            thick = plain + (d[.heel] == "platform" ? 3.4 : 0); base = 10 - thick; isPointed = d[.toe] == "pointed"
+            rise = switch d[.heel] { case "low": 2.2; case "block": 6.4; case "high": 8; case "thin": 10; case "wedge": 7; case "platform": 1.6; default: 0 }
+            tall = switch d[.shaft] { case "ankle": 21; case "high": 27; case "calf": 34; case "knee": 47; case "thigh": 68; default: 0 }
+        }
+        /// Where the upper meets the sole.
+        func seam(_ x: CGFloat) -> CGFloat { base - rise * Self.soft((5 - x) / 15) }
+        /// From flat to where it really is.
+        func on(_ p: CGPoint) -> CGPoint {
+            var q = p; if isPointed, q.x > 6 { q.y *= 1 - 0.028 * (q.x - 6); q.x += (q.x - 6) * 0.36 }
+            return CGPoint(x: q.x, y: q.y + seam(q.x))
+        }
+        /// From 0 to 1, starting and ending gently.
+        static func soft(_ v: CGFloat) -> CGFloat { let t = min(max(v, 0), 1); return t * t * (3 - 2 * t) }
+    }
+
     /// A shoe from the side. The upper is written as if the foot were flat, with the sole at 0, the heel at -14 and the toes at 15,
     /// and then lifted onto its heel.
     mutating func shoes() {
-        let cover = d[.cover], toe = d[.toe], heel = d[.heel], sole = d[.sole], shaft = d[.shaft], fasten = d[.fasten]
-        let plain: CGFloat = switch sole { case "rubber": 3.4; case "chunky": 5.6; case "lug": 4.2; case "cork": 3.2; case "rope": 3; default: 1.3 }
-        let thick = plain + (heel == "platform" ? 3.4 : 0)
-        let rise: CGFloat = switch heel { case "low": 2.2; case "block": 6.4; case "high": 8; case "thin": 10; case "wedge": 7; case "platform": 1.6; default: 0 }
-        let tall: CGFloat = switch shaft { case "ankle": 21; case "high": 27; case "calf": 34; case "knee": 47; case "thigh": 68; default: 0 }
-        let base = 10 - thick, isBoot = tall > 0 && ["closed", "sneaker", "sporty"].contains(cover)
+        let cover = d[.cover], toe = d[.toe], heel = d[.heel], sole = d[.sole], fasten = d[.fasten]
+        let last = Last(d), thick = last.thick, rise = last.rise, tall = last.tall, isBoot = tall > 0 && ["closed", "sneaker", "sporty"].contains(cover)
         /// From flat to where it really is.
-        func on(_ p: CGPath, _ below: CGFloat = 0) -> CGPath {
-            p.mapped { q in
-                var q = q
-                if toe == "pointed", q.x > 6 { q.y *= 1 - 0.028 * (q.x - 6); q.x += (q.x - 6) * 0.36 }
-                let t = min(max((5 - q.x) / 15, 0), 1), s = t * t * (3 - 2 * t); return CGPoint(x: q.x, y: q.y - rise * s + base + below)
-            }
-        }
+        func on(_ p: CGPath) -> CGPath { p.mapped(last.on) }
         func c(_ s: String) -> CGPath { on(curve(s)) }
         pair(isBoot ? 6.6 : 5.4, -4.2) { t in
             let main = t.d.paint, ink = t.ink()
@@ -79,7 +89,7 @@ extension Tailor {
                 let bed = c("M -14.4 0 C -14 -1.8 -8 -2.2 0 -1.4 C 6 -0.8 13 -1.4 15.6 0 Z"), q = t.d.paints["lining"]?.color ?? (["straps", "thong", "slide"].contains(cover) ? t.d.paint(.sole).color.mixed(with: Tint(hex: 0x6B4630), 0.24) : t.d.paint(.lining).color); t.fill(bed, q, .lining); t.line(bed, Pen.ink(for: q), .lining)
             }
             if t.d.has(.pullon) { let x: CGFloat = isBoot ? (tall > 40 ? -16 : -14.2) : -13.4, y = isBoot ? -tall : -13; t.cord(c("M \(x + 0.6) \(y + 2.4) C \(x - 2.6) \(y) \(x - 2) \(y - 3.6) \(x + 1.8) \(y - 0.4)"), .body, width: 1.1) }
-            if t.d.has(.tongue) || (fasten == "laces" && !isBoot) { t.cloth(c(isBoot ? "M -3 \(-tall + 1) L 0.6 \(-tall - 4) C 2.6 \(-tall - 4) 3 \(-tall - 2) 2 \(-tall + 2) Z" : cover == "closed" ? "M -5 -12 C -4 -14.6 -2.6 -15 -1.4 -14.4 L 1 -9.4 Z" : "M -4.6 -14.8 C -4 -18 -2 -18.6 -0.6 -17.6 L 1.4 -10.4 Z"), .body, folds: false) }
+            if t.d.has(.tongue) || (fasten == "laces" && !isBoot) { t.cloth(c(isBoot ? "M -3 \(-tall + 1) L 0.6 \(-tall - 4) C 2.6 \(-tall - 4) 3 \(-tall - 2) 2 \(-tall + 2) Z" : cover == "closed" ? "M -5 -12 C -4 -14.6 -2.6 -15 -1.6 -14.5 C -0.4 -13.6 0.4 -11.4 1 -9.4 Z" : "M -4.6 -14.8 C -4 -18 -2 -18.6 -0.9 -17.8 C 0.4 -16.6 1 -13.4 1.4 -10.4 Z"), .body, folds: false) }
             if t.d.has(.furlined) { let y = -tall, p = isBoot ? curve("M -14.8 \(y + 1.6) C -9 \(y + 0.6) -4 \(y + 0.6) 1.6 \(y + 1.6) L 1.8 \(y - 1.8) C -4 \(y - 2.8) -9 \(y - 2.8) -14.8 \(y - 1.8) Z") : ["backless", "clog", "slide"].contains(cover) ? curve("M -5 -1 C -5 -6 -3 -11 2 -12.4 L 3.4 -9.4 C -0.6 -8.4 -2 -5 -2 -1 Z") : curve("M -14.6 -14 L -4 -14.6 L -3 -11.6 L -13.6 -10.8 Z"); var q = t.d.paints["lining"] ?? Paint(Tint(hex: 0xF3EAD8)); q.fabric = .fur
                 if !up.isEmpty { t.cloth(clip, .body) }; t.cloth(on(p), .lining, folds: false, paint: q) }
             else if !up.isEmpty { t.cloth(clip, .body) }

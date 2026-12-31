@@ -176,7 +176,7 @@ struct Easel: View {
         let d = bench.design, all = Garments.handles(d).flatMap { h in h.isPaired ? [(h, false), (h, true)] : [(h, false)] }
         return ZStack(alignment: .topLeading) {
                 ForEach(Array(all.enumerated()), id: \.offset) { _, x in
-                    let (h, left) = x, name = h.id + (left ? "<" : ""), by = Garments.pull(d, h, left: left), p = CGPoint(x: (left ? -h.at.x : h.at.x) + by.width, y: h.at.y + by.height).applying(at), on = grabbed?.id == name || bench.handle == name
+                    let (h, left) = x, name = h.id + (left ? "<" : ""), by = Garments.pull(d, h, left: left), p = Garments.place(d, h, left: left).applying(at), on = grabbed?.id == name || bench.handle == name
                     Circle().fill(on ? Theme.accent : Theme.paper).strokeBorder(Theme.accent, lineWidth: 2.5).frame(width: on ? 22 : 16, height: on ? 22 : 16).frame(width: 44, height: 44).contentShape(.circle)
                         .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .named(Self.space)).onChanged { v in
                             if grabbed == nil { grabbed = (name, CGPoint(x: by.width, y: by.height)); held = frame(bench.sketch) }
@@ -190,7 +190,7 @@ struct Easel: View {
     private func pull(_ h: Handle, left: Bool, to: CGSize) {
         bench.handle = h.id + (left ? "<" : "")
         bench.change("pull" + h.id) { d in
-            let v = Pull(x: h.isCentered ? 0 : min(max(to.width, -30), 30), y: min(max(to.height, -40), 40))
+            let r = Garments.reach(d, h), v = Pull(x: h.isCentered ? 0 : min(max(to.width, r.x.lowerBound), r.x.upperBound), y: min(max(to.height, r.y.lowerBound), r.y.upperBound))
             if bench.oneSide, h.isPaired {
                 // From now on each side has its own.
                 if left { d.pulls[h.id + "<"] = v } else { if d.pulls[h.id + "<"] == nil { let was = Garments.pull(d, h, left: true); d.pulls[h.id + "<"] = Pull(x: was.width, y: was.height) }; d.pulls[h.id] = v }

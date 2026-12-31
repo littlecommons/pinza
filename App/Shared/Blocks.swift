@@ -1,3 +1,4 @@
+import Rows
 import SwiftUI
 
 // The building blocks of every page.
@@ -40,24 +41,6 @@ struct ChipButton: ButtonStyle {
             .padding(.horizontal, 14).padding(.vertical, 8).frame(minHeight: 44)
             .foregroundStyle(isOn ? Theme.onAccent : Theme.ink).background(isOn ? Theme.accent : rest, in: .rect(cornerRadius: 14))
             .opacity(configuration.isPressed ? 0.7 : isEnabled ? 1 : 0.4).contentShape(.rect)
-    }
-}
-
-/// Puts its content in rows and starts a new one when it's full.
-nonisolated struct FlowRow: Layout {
-    var spacing: CGFloat = 8
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize { place(subviews, width: proposal.width ?? .infinity).size }
-    func placeSubviews(in b: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        for (s, p) in zip(subviews, place(subviews, width: b.width).points) { s.place(at: CGPoint(x: b.minX + p.x, y: b.minY + p.y), proposal: ProposedViewSize(width: b.width, height: nil)) }
-    }
-    private func place(_ subviews: Subviews, width: CGFloat) -> (points: [CGPoint], size: CGSize) {
-        var x = 0.0, y = 0.0, row = 0.0, widest = 0.0, out: [CGPoint] = []
-        for s in subviews {
-            let z = s.sizeThatFits(ProposedViewSize(width: width, height: nil))
-            if x > 0, x + z.width > width { x = 0; y += row + spacing; row = 0 }
-            out.append(CGPoint(x: x, y: y)); x += z.width + spacing; row = max(row, z.height); widest = max(widest, x - spacing)
-        }
-        return (out, CGSize(width: width.isFinite ? min(widest, width) : widest, height: y + row))
     }
 }
 

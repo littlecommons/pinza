@@ -1,6 +1,7 @@
 import Exchange
 import Model
 import PhotosUI
+import Rows
 import SwiftUI
 
 /// Turns a photo into a piece away from the screen, so that the app stays quick.

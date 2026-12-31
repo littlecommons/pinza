@@ -1,5 +1,6 @@
 import Exchange
 import Model
+import Rows
 import SwiftUI
 
 /// Takes a color out of a photo: a finger on the fabric, and the color under it.

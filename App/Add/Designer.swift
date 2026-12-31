@@ -1,4 +1,5 @@
 import Model
+import Rows
 import SwiftUI
 
 /// The piece as it will hang, large and live.

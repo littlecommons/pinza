@@ -1,4 +1,5 @@
 import Model
+import Rows
 import SwiftUI
 
 /// Care signs, drawn for this app in the same line as the clothes. Their words always stand beside them.
