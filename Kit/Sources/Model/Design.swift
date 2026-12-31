@@ -126,7 +126,7 @@ public enum Trait: String, CaseIterable, Sendable, Hashable {
         add(.shoulders, shoulders, "set=regular|dropped|raglan|wide=wide straps|thin=thin straps|halter|one=one shoulder|off=off the shoulder|strapless")
         add(.hem, [.upper], "straight|ribbed|elastic|gathered|curved|split=side slits|raw=raw edge|tied=tied in front|sideknot=tied at the side|highlow=longer behind|slanted|points|ruffled|peplum|legs=closed, for a body")
         add(.hem, [.dress, .skirt], "straight|slit=side slit|highlow=longer behind|slanted|points|ruffled")
-        add(.neck, shoulders, "round|tight=close and round|wide=wide and round|shallow=small v|v|deep=deep v|scoop|square|boat|sweetheart|high|mock=low stand|keyhole|cowl|wrap")
+        add(.neck, shoulders, "round|tight=close and round|wide=wide and round|shallow=small v|v|deep=deep v|scoop|square|boat|sweetheart|high|mock=mock neck|keyhole|cowl|wrap")
         add(.collar, shoulders, "none|fine=thin band|rib=ribbed band|thick=thick band|shirt|buttondown=buttoned down|wing=long points|polo|camp=open collar|stand|round=round collar|notch=lapels|peak=peak lapels|shawl|sailor|funnel|bow|frill")
         add(.hood, shoulders, "none|hood|fur=with fur"); add(.hood, [.drape], "none|hood")
         add(.sleeve, shoulders, "none|cap|short|elbow|three=three quarter|long|extra=extra long")

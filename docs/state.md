@@ -5,6 +5,7 @@ The store version is made for the owner's own TestFlight, without extensions or 
 - 1.0 (2): that is repaired. Pictures without a background, such as a png, can be hung up, and pictures can come from files.
 - 1.0 (3): the clothing editor. Nearly any piece can be drawn, so that no picture is needed.
 - 1.0 (4): the cuts within one kind. Necks, collars, fits, lengths, shoulders, sleeves and hems that people really tell apart, visible on the rail too.
+- 1.0 (5): "low stand" is called mock neck, there is a mock-neck t-shirt to start from, and names with a hyphen are found as two words too.
 
 "tried" means used or looked at in the simulator. Nothing has been on a real phone yet.
 

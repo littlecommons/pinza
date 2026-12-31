@@ -20,6 +20,13 @@ import Testing
         for f in Form.all { let s = Garments.sketch(f.design, hangs: f.kind.group.hangs); #expect(s.layers.count > 1, "\(f.id)"); #expect(Self.fits(s.box), "\(f.id) \(s.box)"); #expect(Form.find(f.name).contains { $0.id == f.id }, "\(f.id)") }
         for k in Kind.allCases { #expect(Form.usual(for: k).kind == k, "\(k)") }
     }
+    @Test func namesAreFoundHoweverTheyAreWritten() {
+        for (t, id) in [("mock neck", "mocktee"), ("mockneck", "mocktee"), ("mock-neck", "mocktee"), ("v neck", "veetee"), ("vneck", "veejumper"), ("roll neck", "rollneck"), ("t shirt", "tshirt"), ("half zip", "halfzipjumper"), ("turtleneck", "rollneck")] {
+            #expect(Form.find(t).contains { $0.id == id }, "\(t)")
+        }
+        #expect(Form.find("mock neck").first?.id == "mocktee"); #expect(Form.find("t shirt").first?.id == "tshirt")
+        #expect(Model.Trait.neck.options(for: .upper).first { $0.id == "mock" }?.name == "mock neck")
+    }
     @Test func aHundredRealPieces() {
         #expect(Self.wishes.count >= 100); var seen: [Data: String] = [:]
         for w in Self.wishes {

@@ -20,7 +20,9 @@ public struct Form: Identifiable, Sendable {
     public static func find(_ text: String) -> [Form] {
         let t = text.lowercased().split(separator: " ").map { $0.replacing("-", with: "") }; guard !t.isEmpty else { return [] }
         func fit(_ f: Form) -> Int? {
-            let own = f.name.replacing("-", with: ""), hay = (own + " " + f.words + " " + f.kind.name + " " + f.kind.group.name).replacing("-", with: "")
+            let own = f.name.replacing("-", with: ""), said = [f.name, f.words, f.kind.name, f.kind.group.name].joined(separator: " ")
+            // "v-neck", "vneck" and "v neck" are the same.
+            let hay = said.replacing("-", with: "") + " " + said.replacing("-", with: " ")
             guard t.allSatisfy({ w in hay.split(separator: " ").contains { $0.hasPrefix(w) } }) else { return nil }; return own.hasPrefix(t[0]) ? 0 : own.contains(t[0]) ? 1 : 2
         }
         return all.compactMap { f in fit(f).map { ($0, f) } }.enumerated().sorted { ($0.element.0, $0.offset) < ($1.element.0, $1.offset) }.map(\.element.1)
@@ -49,6 +51,7 @@ public struct Form: Identifiable, Sendable {
     bigtee|oversized t-shirt|tshirt|upper|tee large loose baggy skate|collar:fine fit:oversized shoulders:dropped body=charcoal
     babytee|fitted t-shirt|tshirt|upper|baby tee tight slim small cropped|collar:fine fit:slim length:waist neck:tight arm:slim body=pink
     veetee|v-neck t-shirt|tshirt|upper|tee vneck|collar:fine neck:v body=light_grey
+    mocktee|mock-neck t-shirt|tshirt|upper|tee turtleneck low high stand collar|neck:mock body=sage
     ringer|ringer t-shirt|tshirt|upper|tee contrast trim retro|collar:fine cuff:ribbed body=white collar=red cuffs=red
     longtee|long-sleeved t-shirt|tshirt|upper|tee longsleeve|collar:fine sleeve:long body=navy
     muscletee|sleeveless t-shirt|tshirt|upper|tee muscle tank gym|collar:fine sleeve:none shoulders:dropped body=grey
